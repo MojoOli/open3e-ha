@@ -432,6 +432,8 @@ class Open3eScheduleCard extends HTMLElement {
     const bar = h("div", { class: "bar" });
     bar.append(h("div", { class: "default", style: `background: ${this._labelColor(this._defaultLabel)}` }));
     if (this._kind === "domestic_hot_water") bar.firstChild.style.opacity = "0";
+    // Ticks sit on the background only, the phases are drawn over them as solid blocks like in the app.
+    bar.append(h("div", { class: "ticks" }));
     for (const phase of phases ?? []) {
       const start = toMinutes(phase.start);
       const stop = toMinutes(phase.stop, true);
@@ -443,7 +445,6 @@ class Open3eScheduleCard extends HTMLElement {
         }),
       );
     }
-    bar.append(h("div", { class: "ticks" }));
     return bar;
   }
 
