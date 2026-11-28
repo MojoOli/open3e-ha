@@ -37,7 +37,7 @@ from .subfeatures.refrigeration_circuit_mode import (
     RefrigerationCircuitOperationMode,
     get_refrigeration_circuit_mode,
 )
-from .subfeatures.sensor_status import SensorStatus, get_sensor_status
+from .subfeatures.sensor_status import SensorStatus, get_sensor_status, get_actual_without_sensor_error
 from .subfeatures.smart_grid_feature_selection import (
     SmartGridFeatureSelection,
     get_smart_grid_feature_selection,
@@ -480,7 +480,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         entity_registry_enabled_default=False,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
-        data_retriever=SensorDataRetriever.ACTUAL,
+        data_retriever=get_actual_without_sensor_error,
         required_capabilities=[Capability.Circuit1],
         required_device=Open3eDevices.Vitodens
     ),
@@ -492,7 +492,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         entity_registry_enabled_default=False,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
-        data_retriever=SensorDataRetriever.ACTUAL,
+        data_retriever=get_actual_without_sensor_error,
         required_capabilities=[Capability.Circuit2],
         required_device=Open3eDevices.Vitodens
     ),
@@ -504,7 +504,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         entity_registry_enabled_default=False,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
-        data_retriever=SensorDataRetriever.ACTUAL,
+        data_retriever=get_actual_without_sensor_error,
         required_capabilities=[Capability.Circuit3],
         required_device=Open3eDevices.Vitodens
     ),
@@ -516,7 +516,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         entity_registry_enabled_default=False,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
-        data_retriever=SensorDataRetriever.ACTUAL,
+        data_retriever=get_actual_without_sensor_error,
         required_capabilities=[Capability.Circuit4],
         required_device=Open3eDevices.Vitodens
     ),
@@ -678,7 +678,6 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
     Open3eSensorEntityDescription(
         poll_data_features=[Features.Time.Time],
         entity_category=EntityCategory.DIAGNOSTIC,
-        device_class=SensorDeviceClass.DATE,
         key="vitodens_device_time",
         translation_key="vitodens_device_time",
         icon="mdi:clock",
@@ -731,7 +730,6 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
     ),
     Open3eSensorEntityDescription(
         poll_data_features=[Features.Time.LegionellaProtectionStartTime],
-        device_class=SensorDeviceClass.DATE,
         key="legionella_protection_start_time",
         translation_key="legionella_protection_start_time",
         entity_registry_enabled_default=False,
