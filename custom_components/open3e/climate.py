@@ -65,18 +65,20 @@ class Open3eClimate(Open3eEntity, ClimateEntity):
     ):
         super().__init__(coordinator, description, device)
 
-        self._attr_preset_modes = list(Program)
-        self._attr_preset_mode = Program.Normal
+        if description.offer_presets:
+            self._attr_preset_modes = list(Program)
+            self._attr_preset_mode = Program.Normal
         self._attr_hvac_mode = HVACMode.AUTO
         self._attr_hvac_action = HVACAction.IDLE
 
         self._attr_precision = PRECISION_TENTHS
         self._attr_supported_features = (
                 ClimateEntityFeature.TARGET_TEMPERATURE
-                | ClimateEntityFeature.PRESET_MODE
                 | ClimateEntityFeature.TURN_OFF
                 | ClimateEntityFeature.TURN_ON
         )
+        if description.offer_presets:
+            self._attr_supported_features |= ClimateEntityFeature.PRESET_MODE
         self._attr_min_temp = VIESSMANN_TEMP_HEATING_MIN
         self._attr_max_temp = VIESSMANN_TEMP_HEATING_MAX
         self._attr_target_temperature_step = PRECISION_WHOLE
@@ -119,7 +121,18 @@ class Open3eClimate(Open3eEntity, ClimateEntity):
 
         Requires ClimateEntityFeature.PRESET_MODE.
         """
+        if not self.entity_description.offer_presets:
+            return None
+
         return self.__current_program
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Return the active program, if the circuit shows it as attribute instead of as preset."""
+        if not self.entity_description.program_attribute:
+            return None
+
+        return {"program": self.__current_program}
 
     @property
     def __is_cooling(self) -> bool:

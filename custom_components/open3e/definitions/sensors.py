@@ -12,6 +12,7 @@ from homeassistant.util.json import json_loads
 from .devices import Open3eDevices
 from .entity_description import Open3eEntityDescription
 from .features import Features
+from .subfeatures.circuit_operation import get_vitodens_circuit_program
 from .subfeatures.connection_status import ConnectionStatus, get_connection_status
 from .subfeatures.domestic_hot_water_operation_state import (
     DomesticHotWaterOperationState,
@@ -38,6 +39,7 @@ from .subfeatures.noise_reduction_mode import (
     NoiseReductionMode,
     get_noise_reduction_mode,
 )
+from .subfeatures.program import Program
 from .subfeatures.refrigeration_circuit_mode import (
     RefrigerationCircuitOperationMode,
     get_refrigeration_circuit_mode,
@@ -187,6 +189,11 @@ class Open3eDerivedSensorEntityDescription(
         The params need to aligned with poll_data_features.
         """
 
+
+# Programs a Vitodens reports as active program of a heating circuit
+VITODENS_PROGRAMS = tuple(
+    program for state_id in range(9) if (program := Program.from_vitodens_operation_state(state_id)) is not None
+)
 
 SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
 
@@ -834,6 +841,54 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         entity_registry_enabled_default=False,
         data_retriever=get_domestic_hot_water_operation_state,
         options=[mode for mode in DomesticHotWaterOperationState],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.MixerOneCircuitOperationState],
+        device_class=SensorDeviceClass.ENUM,
+        icon="mdi:calendar-clock",
+        key="circuit_1_program",
+        translation_key="circuit_1_program",
+        entity_registry_enabled_default=False,
+        data_retriever=get_vitodens_circuit_program,
+        options=[program.value for program in VITODENS_PROGRAMS],
+        required_capabilities=[Capability.Circuit1],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.MixerTwoCircuitOperationState],
+        device_class=SensorDeviceClass.ENUM,
+        icon="mdi:calendar-clock",
+        key="circuit_2_program",
+        translation_key="circuit_2_program",
+        entity_registry_enabled_default=False,
+        data_retriever=get_vitodens_circuit_program,
+        options=[program.value for program in VITODENS_PROGRAMS],
+        required_capabilities=[Capability.Circuit2],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.MixerThreeCircuitOperationState],
+        device_class=SensorDeviceClass.ENUM,
+        icon="mdi:calendar-clock",
+        key="circuit_3_program",
+        translation_key="circuit_3_program",
+        entity_registry_enabled_default=False,
+        data_retriever=get_vitodens_circuit_program,
+        options=[program.value for program in VITODENS_PROGRAMS],
+        required_capabilities=[Capability.Circuit3],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.MixerFourCircuitOperationState],
+        device_class=SensorDeviceClass.ENUM,
+        icon="mdi:calendar-clock",
+        key="circuit_4_program",
+        translation_key="circuit_4_program",
+        entity_registry_enabled_default=False,
+        data_retriever=get_vitodens_circuit_program,
+        options=[program.value for program in VITODENS_PROGRAMS],
+        required_capabilities=[Capability.Circuit4],
         required_device=Open3eDevices.Vitodens
     ),
     Open3eSensorEntityDescription(

@@ -461,6 +461,62 @@
       "ventilation_bypass_flap_available_count": {
         "name": "Bypass-Klappe Anzahl verfügbar"
       },
+      "circuit_1_program": {
+        "name": "Heizkreis 1 Programm",
+        "state": {
+          "off_mode": "Abschaltbetrieb",
+          "reduced": "Reduziert",
+          "normal": "Normal",
+          "comfort": "Komfort",
+          "fixed_value": "Festwert",
+          "frost_protection": "Frostschutz",
+          "eco_reduced": "Energiesparen Reduziert",
+          "eco_normal": "Energiesparen Normal",
+          "eco_comfort": "Energiesparen Komfort"
+        }
+      },
+      "circuit_2_program": {
+        "name": "Heizkreis 2 Programm",
+        "state": {
+          "off_mode": "Abschaltbetrieb",
+          "reduced": "Reduziert",
+          "normal": "Normal",
+          "comfort": "Komfort",
+          "fixed_value": "Festwert",
+          "frost_protection": "Frostschutz",
+          "eco_reduced": "Energiesparen Reduziert",
+          "eco_normal": "Energiesparen Normal",
+          "eco_comfort": "Energiesparen Komfort"
+        }
+      },
+      "circuit_3_program": {
+        "name": "Heizkreis 3 Programm",
+        "state": {
+          "off_mode": "Abschaltbetrieb",
+          "reduced": "Reduziert",
+          "normal": "Normal",
+          "comfort": "Komfort",
+          "fixed_value": "Festwert",
+          "frost_protection": "Frostschutz",
+          "eco_reduced": "Energiesparen Reduziert",
+          "eco_normal": "Energiesparen Normal",
+          "eco_comfort": "Energiesparen Komfort"
+        }
+      },
+      "circuit_4_program": {
+        "name": "Heizkreis 4 Programm",
+        "state": {
+          "off_mode": "Abschaltbetrieb",
+          "reduced": "Reduziert",
+          "normal": "Normal",
+          "comfort": "Komfort",
+          "fixed_value": "Festwert",
+          "frost_protection": "Frostschutz",
+          "eco_reduced": "Energiesparen Reduziert",
+          "eco_normal": "Energiesparen Normal",
+          "eco_comfort": "Energiesparen Komfort"
+        }
+      },
       "domestic_hot_water_operation_state_text": {
         "name": "Warmwasser-Betriebsstatus",
         "state": {
@@ -971,6 +1027,20 @@
       "climate_circuit_1": {
         "name": "Heiz-Kühlkreis 1",
         "state_attributes": {
+          "program": {
+            "name": "Programm",
+            "state": {
+              "off_mode": "Abschaltbetrieb",
+              "reduced": "Reduziert",
+              "normal": "Normal",
+              "comfort": "Komfort",
+              "fixed_value": "Festwert",
+              "frost_protection": "Frostschutz",
+              "eco_reduced": "Energiesparen Reduziert",
+              "eco_normal": "Energiesparen Normal",
+              "eco_comfort": "Energiesparen Komfort"
+            }
+          },
           "preset_mode": {
             "state": {
               "off_mode": "Abschaltbetrieb",
@@ -991,6 +1061,20 @@
       "climate_circuit_2": {
         "name": "Heiz-Kühlkreis 2",
         "state_attributes": {
+          "program": {
+            "name": "Programm",
+            "state": {
+              "off_mode": "Abschaltbetrieb",
+              "reduced": "Reduziert",
+              "normal": "Normal",
+              "comfort": "Komfort",
+              "fixed_value": "Festwert",
+              "frost_protection": "Frostschutz",
+              "eco_reduced": "Energiesparen Reduziert",
+              "eco_normal": "Energiesparen Normal",
+              "eco_comfort": "Energiesparen Komfort"
+            }
+          },
           "preset_mode": {
             "state": {
               "off_mode": "Abschaltbetrieb",
@@ -1011,6 +1095,20 @@
       "climate_circuit_3": {
         "name": "Heiz-Kühlkreis 3",
         "state_attributes": {
+          "program": {
+            "name": "Programm",
+            "state": {
+              "off_mode": "Abschaltbetrieb",
+              "reduced": "Reduziert",
+              "normal": "Normal",
+              "comfort": "Komfort",
+              "fixed_value": "Festwert",
+              "frost_protection": "Frostschutz",
+              "eco_reduced": "Energiesparen Reduziert",
+              "eco_normal": "Energiesparen Normal",
+              "eco_comfort": "Energiesparen Komfort"
+            }
+          },
           "preset_mode": {
             "state": {
               "off_mode": "Abschaltbetrieb",
@@ -1031,6 +1129,20 @@
       "climate_circuit_4": {
         "name": "Heiz-Kühlkreis 4",
         "state_attributes": {
+          "program": {
+            "name": "Programm",
+            "state": {
+              "off_mode": "Abschaltbetrieb",
+              "reduced": "Reduziert",
+              "normal": "Normal",
+              "comfort": "Komfort",
+              "fixed_value": "Festwert",
+              "frost_protection": "Frostschutz",
+              "eco_reduced": "Energiesparen Reduziert",
+              "eco_normal": "Energiesparen Normal",
+              "eco_comfort": "Energiesparen Komfort"
+            }
+          },
           "preset_mode": {
             "state": {
               "off_mode": "Abschaltbetrieb",

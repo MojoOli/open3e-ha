@@ -102,6 +102,12 @@ def get_vitodens_circuit_operation(data: Any) -> CircuitOperation | None:
     return CircuitOperation(program, HvacMode.Heating, hvac_action)
 
 
+def get_vitodens_circuit_program(data: Any) -> Program | None:
+    """Read the active program of a Vitodens circuit, None if there is none (255) or the payload is unusable."""
+    operation = get_vitodens_circuit_operation(data)
+    return operation.program if operation is not None else None
+
+
 def get_actual_temperature(data: Any) -> float | None:
     """Read "Actual" of a temperature sensor payload, None if it is missing or not a number."""
     payload = _load_payload(data)

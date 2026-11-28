@@ -461,6 +461,62 @@
       "ventilation_bypass_flap_available_count": {
         "name": "Bypass flap available count"
       },
+      "circuit_1_program": {
+        "name": "Circuit 1 program",
+        "state": {
+          "off_mode": "Off",
+          "reduced": "Reduced",
+          "normal": "Normal",
+          "comfort": "Comfort",
+          "fixed_value": "Fixed value",
+          "frost_protection": "Frost protection",
+          "eco_reduced": "Eco reduced",
+          "eco_normal": "Eco normal",
+          "eco_comfort": "Eco comfort"
+        }
+      },
+      "circuit_2_program": {
+        "name": "Circuit 2 program",
+        "state": {
+          "off_mode": "Off",
+          "reduced": "Reduced",
+          "normal": "Normal",
+          "comfort": "Comfort",
+          "fixed_value": "Fixed value",
+          "frost_protection": "Frost protection",
+          "eco_reduced": "Eco reduced",
+          "eco_normal": "Eco normal",
+          "eco_comfort": "Eco comfort"
+        }
+      },
+      "circuit_3_program": {
+        "name": "Circuit 3 program",
+        "state": {
+          "off_mode": "Off",
+          "reduced": "Reduced",
+          "normal": "Normal",
+          "comfort": "Comfort",
+          "fixed_value": "Fixed value",
+          "frost_protection": "Frost protection",
+          "eco_reduced": "Eco reduced",
+          "eco_normal": "Eco normal",
+          "eco_comfort": "Eco comfort"
+        }
+      },
+      "circuit_4_program": {
+        "name": "Circuit 4 program",
+        "state": {
+          "off_mode": "Off",
+          "reduced": "Reduced",
+          "normal": "Normal",
+          "comfort": "Comfort",
+          "fixed_value": "Fixed value",
+          "frost_protection": "Frost protection",
+          "eco_reduced": "Eco reduced",
+          "eco_normal": "Eco normal",
+          "eco_comfort": "Eco comfort"
+        }
+      },
       "domestic_hot_water_operation_state_text": {
         "name": "Hot water operation status",
         "state": {
@@ -971,6 +1027,20 @@
       "climate_circuit_1": {
         "name": "Climate circuit 1",
         "state_attributes": {
+          "program": {
+            "name": "Program",
+            "state": {
+              "off_mode": "Off",
+              "reduced": "Reduced",
+              "normal": "Normal",
+              "comfort": "Comfort",
+              "fixed_value": "Fixed value",
+              "frost_protection": "Frost protection",
+              "eco_reduced": "Eco reduced",
+              "eco_normal": "Eco normal",
+              "eco_comfort": "Eco comfort"
+            }
+          },
           "preset_mode": {
             "state": {
               "off_mode": "Off",
@@ -991,6 +1061,20 @@
       "climate_circuit_2": {
         "name": "Climate circuit 2",
         "state_attributes": {
+          "program": {
+            "name": "Program",
+            "state": {
+              "off_mode": "Off",
+              "reduced": "Reduced",
+              "normal": "Normal",
+              "comfort": "Comfort",
+              "fixed_value": "Fixed value",
+              "frost_protection": "Frost protection",
+              "eco_reduced": "Eco reduced",
+              "eco_normal": "Eco normal",
+              "eco_comfort": "Eco comfort"
+            }
+          },
           "preset_mode": {
             "state": {
               "off_mode": "Off",
@@ -1011,6 +1095,20 @@
       "climate_circuit_3": {
         "name": "Climate circuit 3",
         "state_attributes": {
+          "program": {
+            "name": "Program",
+            "state": {
+              "off_mode": "Off",
+              "reduced": "Reduced",
+              "normal": "Normal",
+              "comfort": "Comfort",
+              "fixed_value": "Fixed value",
+              "frost_protection": "Frost protection",
+              "eco_reduced": "Eco reduced",
+              "eco_normal": "Eco normal",
+              "eco_comfort": "Eco comfort"
+            }
+          },
           "preset_mode": {
             "state": {
               "off_mode": "Off",
@@ -1031,6 +1129,20 @@
       "climate_circuit_4": {
         "name": "Climate circuit 4",
         "state_attributes": {
+          "program": {
+            "name": "Program",
+            "state": {
+              "off_mode": "Off",
+              "reduced": "Reduced",
+              "normal": "Normal",
+              "comfort": "Comfort",
+              "fixed_value": "Fixed value",
+              "frost_protection": "Frost protection",
+              "eco_reduced": "Eco reduced",
+              "eco_normal": "Eco normal",
+              "eco_comfort": "Eco comfort"
+            }
+          },
           "preset_mode": {
             "state": {
               "off_mode": "Off",

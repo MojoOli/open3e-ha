@@ -12,6 +12,7 @@ from datetime import time
 from unittest.mock import AsyncMock, patch
 
 from homeassistant.components.climate import HVACAction, HVACMode
+from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.components.water_heater import STATE_GAS
 from homeassistant.const import EntityCategory, Platform
 
@@ -22,6 +23,7 @@ from custom_components.open3e.definitions.devices import Open3eDevices
 from custom_components.open3e.definitions.subfeatures.circuit_operation import (
     get_vitocal_circuit_operation,
     get_vitodens_circuit_operation,
+    get_vitodens_circuit_program,
     is_vitocal_flow_temperature_available,
     is_vitodens_flow_temperature_available,
 )
@@ -42,7 +44,9 @@ from custom_components.open3e.definitions.subfeatures.water_heater_state import 
     is_vitocal_domestic_hot_water_on,
     is_vitodens_domestic_hot_water_on,
 )
+from custom_components.open3e.capability.capability import Capability
 from custom_components.open3e.definitions.select import SELECTS
+from custom_components.open3e.definitions.sensors import SENSORS
 from custom_components.open3e.definitions.switches import SWITCHES
 from custom_components.open3e.definitions.time import TIMES
 from custom_components.open3e.definitions.water_heater import WATER_HEATER
@@ -207,6 +211,9 @@ class VitodensDescriptionsTest(unittest.TestCase):
             self.assertTrue(description.write_hvac_mode_only)
             self.assertIsNone(description.cooling_programs_temperature_feature)
             self.assertIsNone(description.compressor_state_feature)
+            # the preset could not be set, so the program is only an attribute
+            self.assertFalse(description.offer_presets)
+            self.assertTrue(description.program_attribute)
 
     def test_vitocal_climate_is_unchanged(self) -> None:
         vitocal = [c for c in CLIMATE if c.required_device == Open3eDevices.Vitocal]
@@ -216,6 +223,54 @@ class VitodensDescriptionsTest(unittest.TestCase):
             self.assertFalse(description.write_hvac_mode_only)
             self.assertIsNone(description.target_programs)
             self.assertIs(description.parse_operation, get_vitocal_circuit_operation)
+            self.assertTrue(description.offer_presets)
+            self.assertFalse(description.program_attribute)
+
+    def test_program_sensors(self) -> None:
+        sensors = [s for s in SENSORS if s.key.startswith("circuit_") and s.key.endswith("_program")]
+        self.assertEqual([s.key for s in sensors], [f"circuit_{n}_program" for n in range(1, 5)])
+        capabilities = [Capability.Circuit1, Capability.Circuit2, Capability.Circuit3, Capability.Circuit4]
+        options = [program.value for program in Program]
+        for sensor, capability in zip(sensors, capabilities):
+            with self.subTest(key=sensor.key):
+                self.assertEqual(sensor.translation_key, sensor.key)
+                self.assertEqual(sensor.required_device, Open3eDevices.Vitodens)
+                self.assertEqual(sensor.required_capabilities, [capability])
+                self.assertFalse(sensor.entity_registry_enabled_default)
+                self.assertEqual(sensor.device_class, SensorDeviceClass.ENUM)
+                self.assertEqual(sensor.options, options)
+                self.assertIs(sensor.data_retriever, get_vitodens_circuit_program)
+        self.assertEqual(
+            [s.poll_data_features[0].id for s in sensors], [1415, 1416, 1417, 1418]
+        )
+
+    def test_program_sensor_retriever(self) -> None:
+        self.assertEqual(
+            get_vitodens_circuit_program('{"Mode": {"ID": 1, "Text": "Heating"}, "State": {"ID": 1, "Text": "Heating Reduced"}}'),
+            Program.Reduced,
+        )
+        self.assertEqual(
+            get_vitodens_circuit_program('{"Mode": {"ID": 1, "Text": "Heating"}, "State": {"ID": 2, "Text": "ShutDown"}}'),
+            Program.Normal,
+        )
+        self.assertEqual(get_vitodens_circuit_program('{"Mode": 1, "State": 8}'), Program.EcoComfort)
+        for data in ('{"Mode": {"ID": 0}, "State": {"ID": 255, "Text": "No request"}}', '{"Mode": 1, "State": 11}',
+                     "not json", "{}", None):
+            with self.subTest(data=data):
+                self.assertIsNone(get_vitodens_circuit_program(data))
+
+    def test_program_translations(self) -> None:
+        programs = {p.value for p in Program}
+        for language in ("en", "de"):
+            with open(f"custom_components/open3e/translations/{language}.json", encoding="utf-8") as file:
+                entity = json.load(file)["entity"]
+            for n in range(1, 5):
+                sensor = entity["sensor"][f"circuit_{n}_program"]
+                self.assertIn("name", sensor)
+                self.assertEqual(set(sensor["state"]), programs)
+                attribute = entity["climate"][f"climate_circuit_{n}"]["state_attributes"]["program"]
+                self.assertIn("name", attribute)
+                self.assertEqual(set(attribute["state"]), programs)
 
     def test_water_heater(self) -> None:
         vitodens = [w for w in WATER_HEATER if w.required_device == Open3eDevices.Vitodens]

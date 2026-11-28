@@ -38,6 +38,10 @@ class Open3eClimateEntityDescription(
     """Write only the "Mode" subfield of the operation state instead of the whole state (Vitodens)."""
     target_programs: tuple[Program, ...] | None = None
     """Programs that have a target temperature. None means every program does."""
+    offer_presets: bool = True
+    """Offer the programs as presets. Only worth it where the program can be set, which is not the case on a Vitodens."""
+    program_attribute: bool = False
+    """Expose the active program as the state attribute "program" (for circuits that offer no presets)."""
     parse_operation: Callable[[Any], CircuitOperation | None] = get_vitocal_circuit_operation
     parse_room_temperature: Callable[[Any], float | None] = get_actual_temperature
     is_flow_temperature_available: Callable[[float], bool] = is_vitocal_flow_temperature_available
@@ -142,6 +146,8 @@ CLIMATE: tuple[Open3eClimateEntityDescription, ...] = (
         programs_temperature_feature=Features.Temperature.MixerOneCircuitRoomTemperatureSetpoint,
         hvac_modes=VITODENS_HVAC_MODES,
         write_hvac_mode_only=True,
+        offer_presets=False,
+        program_attribute=True,
         target_programs=VITODENS_TARGET_PROGRAMS,
         parse_operation=get_vitodens_circuit_operation,
         parse_room_temperature=get_actual_without_sensor_error,
@@ -164,6 +170,8 @@ CLIMATE: tuple[Open3eClimateEntityDescription, ...] = (
         programs_temperature_feature=Features.Temperature.MixerTwoCircuitRoomTemperatureSetpoint,
         hvac_modes=VITODENS_HVAC_MODES,
         write_hvac_mode_only=True,
+        offer_presets=False,
+        program_attribute=True,
         target_programs=VITODENS_TARGET_PROGRAMS,
         parse_operation=get_vitodens_circuit_operation,
         parse_room_temperature=get_actual_without_sensor_error,
@@ -186,6 +194,8 @@ CLIMATE: tuple[Open3eClimateEntityDescription, ...] = (
         programs_temperature_feature=Features.Temperature.MixerThreeCircuitRoomTemperatureSetpoint,
         hvac_modes=VITODENS_HVAC_MODES,
         write_hvac_mode_only=True,
+        offer_presets=False,
+        program_attribute=True,
         target_programs=VITODENS_TARGET_PROGRAMS,
         parse_operation=get_vitodens_circuit_operation,
         parse_room_temperature=get_actual_without_sensor_error,
@@ -208,6 +218,8 @@ CLIMATE: tuple[Open3eClimateEntityDescription, ...] = (
         programs_temperature_feature=Features.Temperature.MixerFourCircuitRoomTemperatureSetpoint,
         hvac_modes=VITODENS_HVAC_MODES,
         write_hvac_mode_only=True,
+        offer_presets=False,
+        program_attribute=True,
         target_programs=VITODENS_TARGET_PROGRAMS,
         parse_operation=get_vitodens_circuit_operation,
         parse_room_temperature=get_actual_without_sensor_error,
