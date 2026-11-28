@@ -1584,6 +1584,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="circuit_1_heating_curve_level",
         translation_key="circuit_1_heating_curve_level",
+        entity_category=EntityCategory.CONFIG,
         required_capabilities=[Capability.Circuit1],
         required_device=Open3eDevices.Vitodens
     ),
@@ -1605,6 +1606,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="circuit_2_heating_curve_level",
         translation_key="circuit_2_heating_curve_level",
+        entity_category=EntityCategory.CONFIG,
         required_capabilities=[Capability.Circuit2],
         required_device=Open3eDevices.Vitodens
     ),
@@ -1626,6 +1628,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="circuit_3_heating_curve_level",
         translation_key="circuit_3_heating_curve_level",
+        entity_category=EntityCategory.CONFIG,
         required_capabilities=[Capability.Circuit3],
         required_device=Open3eDevices.Vitodens
     ),
@@ -1647,6 +1650,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="circuit_4_heating_curve_level",
         translation_key="circuit_4_heating_curve_level",
+        entity_category=EntityCategory.CONFIG,
         required_capabilities=[Capability.Circuit4],
         required_device=Open3eDevices.Vitodens
     ),
