@@ -245,6 +245,16 @@ class Open3eDataUpdateCoordinator(DataUpdateCoordinator):
 
         self.async_refresh_feature(device, [hvac_mode_feature_id])
 
+    async def async_set_hvac_operating_mode(
+            self,
+            mode: HvacMode,
+            hvac_mode_feature_id: int,
+            device: Open3eDataDevice
+    ):
+        await self.__client.async_set_hvac_operating_mode(self.hass, mode, hvac_mode_feature_id, device.id)
+
+        self.async_refresh_feature(device, [hvac_mode_feature_id])
+
     async def async_set_hot_water_mode(
             self,
             mode: DmwMode,

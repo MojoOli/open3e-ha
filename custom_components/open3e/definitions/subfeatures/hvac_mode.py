@@ -44,6 +44,14 @@ class HvacMode(StrEnum):
             case _:
                 return {"Mode": {"ID": 0, "Text": "Off"}, "State": {"ID": 12, "Text": "No request"}}
 
+    def to_mode_api(self):
+        """Value for the "Mode" subfield only, as written on Vitodens. Open3e looks the enum up by its text."""
+        match self:
+            case HvacMode.Heating:
+                return {"ID": 1, "Text": "Heating"}
+            case _:
+                return {"ID": 0, "Text": "Off"}
+
     def to_ha_hvac_mode(self):
         match self:
             case HvacMode.Off:

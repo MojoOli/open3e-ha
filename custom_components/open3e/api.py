@@ -272,6 +272,28 @@ class Open3eMqttClient:
         except Exception as exception:
             raise Open3eError(exception)
 
+    async def async_set_hvac_operating_mode(
+            self,
+            hass: HomeAssistant,
+            mode: HvacMode,
+            hvac_mode_feature_id: int,
+            device_id: int
+    ):
+        """Write only the "Mode" subfield of a circuit operation state, leaving the active program untouched."""
+        try:
+            _LOGGER.debug(f"Setting HVAC operating mode {mode} of feature ID {hvac_mode_feature_id}")
+            await self.__async_publish_command(
+                hass=hass,
+                payload=self.__write_json_payload(
+                    feature_id=hvac_mode_feature_id,
+                    sub_feature="Mode",
+                    data=mode.to_mode_api(),
+                    device_id=device_id
+                )
+            )
+        except Exception as exception:
+            raise Open3eError(exception)
+
     async def async_set_dmw_mode(self, hass: HomeAssistant, mode: DmwMode, dmw_state_feature_id: int,
                                  dmw_efficiency_mode_feature_id: int, device_id: int):
         try:
