@@ -709,6 +709,27 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         required_device=Open3eDevices.Vitodens
     ),
     Open3eSensorEntityDescription(
+        poll_data_features=[Features.Time.HeatEngineStatistical],
+        icon="mdi:counter",
+        key="heat_engine_statistical_burner_starts",
+        translation_key="heat_engine_statistical_burner_starts",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        data_retriever=lambda data: int(json_loads(data)["BurnerStarts"]),
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.Power.ModulationCurrentValue],
+        icon="mdi:fire",
+        key="burner_modulation",
+        translation_key="burner_modulation",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        data_retriever=SensorDataRetriever.RAW,
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
         poll_data_features=[Features.Time.LegionellaProtectionStartTime],
         device_class=SensorDeviceClass.DATE,
         key="legionella_protection_start_time",

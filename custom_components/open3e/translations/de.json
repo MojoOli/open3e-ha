@@ -553,6 +553,12 @@
       "heat_engine_statistical_burner_hours": {
         "name": "Brenner Betriebsstunden"
       },
+      "heat_engine_statistical_burner_starts": {
+        "name": "Brennerstarts"
+      },
+      "burner_modulation": {
+        "name": "Brennermodulation"
+      },
       "legionella_protection_start_time": {
         "name": "Legionellenschutz Startzeit"
       },
