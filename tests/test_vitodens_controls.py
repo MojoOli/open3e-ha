@@ -19,11 +19,11 @@ from custom_components.open3e.definitions.devices import Open3eDevices
 from custom_components.open3e.definitions.subfeatures.circuit_operation import (
     get_vitocal_circuit_operation,
     get_vitodens_circuit_operation,
-    get_vitodens_room_temperature,
     is_vitocal_flow_temperature_available,
     is_vitodens_flow_temperature_available,
 )
 from custom_components.open3e.definitions.subfeatures.dmw_mode import DmwMode
+from custom_components.open3e.definitions.subfeatures.sensor_status import get_actual_without_sensor_error
 from custom_components.open3e.definitions.subfeatures.hvac_mode import HvacMode
 from custom_components.open3e.definitions.subfeatures.legionella_protection import (
     LegionellaProtectionWeekday,
@@ -102,22 +102,11 @@ class VitodensCircuitOperationTest(unittest.TestCase):
 
 
 class VitodensRoomTemperatureTest(unittest.TestCase):
-    def test_sensor_fitted(self) -> None:
-        data = '{"Actual": 20.0, "Minimum": 0.0, "Maximum": 50.0, "Average": 0.0, "Error": 0}'
-        self.assertEqual(get_vitodens_room_temperature(data), 20.0)
-
-    def test_sensor_error(self) -> None:
-        data = '{"Actual": 20.0, "Minimum": 0.0, "Maximum": 50.0, "Average": 0.0, "Error": 4}'
-        self.assertIsNone(get_vitodens_room_temperature(data))
-
-    def test_sensor_status_enum(self) -> None:
-        self.assertEqual(get_vitodens_room_temperature('{"Actual": 21.5, "SensorStatus": {"ID": 0}}'), 21.5)
-        self.assertIsNone(get_vitodens_room_temperature('{"Actual": 21.5, "SensorStatus": {"ID": 4, "Text": "x"}}'))
-
-    def test_missing_keys_and_bad_input(self) -> None:
-        for data in ('{"Error": 0}', '{"Actual": "x"}', "not json", "5", None):
-            with self.subTest(data=data):
-                self.assertIsNone(get_vitodens_room_temperature(data))
+    def test_climate_uses_room_sensor_error(self) -> None:
+        """The parsing itself is tested with the room temperature sensors (tests/test_vitodens_sensors.py)."""
+        for description in CLIMATE:
+            if description.required_device == Open3eDevices.Vitodens:
+                self.assertIs(description.parse_room_temperature, get_actual_without_sensor_error)
 
     def test_flow_temperature_sentinels(self) -> None:
         self.assertFalse(is_vitodens_flow_temperature_available(127))

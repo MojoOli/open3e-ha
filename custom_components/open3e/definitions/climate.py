@@ -12,11 +12,11 @@ from .subfeatures.circuit_operation import (
     get_actual_temperature,
     get_vitocal_circuit_operation,
     get_vitodens_circuit_operation,
-    get_vitodens_room_temperature,
     is_vitocal_flow_temperature_available,
     is_vitodens_flow_temperature_available,
 )
 from .subfeatures.program import Program
+from .subfeatures.sensor_status import get_actual_without_sensor_error
 from ..capability.capability import Capability
 
 
@@ -144,7 +144,7 @@ CLIMATE: tuple[Open3eClimateEntityDescription, ...] = (
         write_hvac_mode_only=True,
         target_programs=VITODENS_TARGET_PROGRAMS,
         parse_operation=get_vitodens_circuit_operation,
-        parse_room_temperature=get_vitodens_room_temperature,
+        parse_room_temperature=get_actual_without_sensor_error,
         is_flow_temperature_available=is_vitodens_flow_temperature_available,
         key="climate_circuit_1",
         translation_key="climate_circuit_1",
@@ -166,7 +166,7 @@ CLIMATE: tuple[Open3eClimateEntityDescription, ...] = (
         write_hvac_mode_only=True,
         target_programs=VITODENS_TARGET_PROGRAMS,
         parse_operation=get_vitodens_circuit_operation,
-        parse_room_temperature=get_vitodens_room_temperature,
+        parse_room_temperature=get_actual_without_sensor_error,
         is_flow_temperature_available=is_vitodens_flow_temperature_available,
         key="climate_circuit_2",
         translation_key="climate_circuit_2",
@@ -188,7 +188,7 @@ CLIMATE: tuple[Open3eClimateEntityDescription, ...] = (
         write_hvac_mode_only=True,
         target_programs=VITODENS_TARGET_PROGRAMS,
         parse_operation=get_vitodens_circuit_operation,
-        parse_room_temperature=get_vitodens_room_temperature,
+        parse_room_temperature=get_actual_without_sensor_error,
         is_flow_temperature_available=is_vitodens_flow_temperature_available,
         key="climate_circuit_3",
         translation_key="climate_circuit_3",
@@ -210,7 +210,7 @@ CLIMATE: tuple[Open3eClimateEntityDescription, ...] = (
         write_hvac_mode_only=True,
         target_programs=VITODENS_TARGET_PROGRAMS,
         parse_operation=get_vitodens_circuit_operation,
-        parse_room_temperature=get_vitodens_room_temperature,
+        parse_room_temperature=get_actual_without_sensor_error,
         is_flow_temperature_available=is_vitodens_flow_temperature_available,
         key="climate_circuit_4",
         translation_key="climate_circuit_4",

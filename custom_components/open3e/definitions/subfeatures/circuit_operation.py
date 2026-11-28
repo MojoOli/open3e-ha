@@ -114,27 +114,6 @@ def get_actual_temperature(data: Any) -> float | None:
         return None
 
 
-def get_vitodens_room_temperature(data: Any) -> float | None:
-    """Read "Actual" of a Vitodens room temperature sensor, None if no sensor is fitted.
-
-    Open3e reports this in "Error" (a byte, 0 = ok) or, in other versions, in "SensorStatus" (enum, ID 0 = no_error).
-    """
-    payload = _load_payload(data)
-    if payload is None:
-        return None
-
-    if "Error" in payload:
-        try:
-            if int(payload["Error"]) != 0:
-                return None
-        except (TypeError, ValueError):
-            return None
-
-    if "SensorStatus" in payload and _enum_id(payload["SensorStatus"]) != 0:
-        return None
-
-    return get_actual_temperature(payload)
-
 
 def is_vitocal_flow_temperature_available(temperature: float) -> bool:
     return temperature > VIESSMANN_UNAVAILABLE_VALUE
