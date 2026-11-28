@@ -569,14 +569,13 @@ class Open3eScheduleCard extends HTMLElement {
     });
 
     const legendLabels = [...this._modeLabels.values()];
-    legend.replaceChildren(
-      ...legendLabels.map((label) =>
-        h("span", {}, h("span", { class: "dot", style: `background: ${this._labelColor(label)}` }), this._modeText(label)),
-      ),
-      this._kind === "domestic_hot_water"
-        ? h("span", { text: this._t("defaultLevel", { level: this._modeText(this._defaultLabel) }) })
-        : null,
+    const legendItems = legendLabels.map((label) =>
+      h("span", {}, h("span", { class: "dot", style: `background: ${this._labelColor(label)}` }), this._modeText(label)),
     );
+    if (this._kind === "domestic_hot_water") {
+      legendItems.push(h("span", { text: this._t("defaultLevel", { level: this._modeText(this._defaultLabel) }) }));
+    }
+    legend.replaceChildren(...legendItems);
   }
 
   // ----- editor
@@ -822,9 +821,14 @@ class Open3eScheduleCard extends HTMLElement {
   }
 }
 
-if (!customElements.get(CARD_TYPE)) {
-  customElements.define(CARD_TYPE, Open3eScheduleCard);
-}
+// The integration loads this module very early, before Home Assistant's frontend replaces window.customElements with
+// its scoped registry, and a card defined before that swap is lost. So wait until the frontend's root element exists
+// and define the card in the registry that is current then.
+customElements.whenDefined("home-assistant").then(() => {
+  if (!window.customElements.get(CARD_TYPE)) {
+    window.customElements.define(CARD_TYPE, Open3eScheduleCard);
+  }
+});
 
 window.customCards = window.customCards || [];
 if (!window.customCards.some((card) => card.type === CARD_TYPE)) {
