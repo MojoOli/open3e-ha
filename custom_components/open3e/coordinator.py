@@ -567,6 +567,21 @@ class Open3eDataUpdateCoordinator(DataUpdateCoordinator):
 
         self.async_refresh_feature(device, [feature_id])
         
+    async def async_set_legionella_protection_temperature(
+            self,
+            feature_id: int,
+            temperature: float,
+            device: Open3eDataDevice
+    ):
+        await self.__client.async_set_legionella_protection_temperature(
+            hass=self.hass,
+            feature_id=feature_id,
+            temperature=temperature,
+            device_id=device.id
+        )
+
+        self.async_refresh_feature(device, [feature_id])
+
     async def async_set_backup_box_discharge_limit_percentage(
             self,
             feature_id: int,

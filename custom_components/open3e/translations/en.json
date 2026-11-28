@@ -574,6 +574,21 @@
           "sunday": "Sunday"
         }
       },
+      "legionella_protection_last_successful_start_time": {
+        "name": "Legionella protection last successful start time"
+      },
+      "legionella_protection_last_successful_weekday": {
+        "name": "Legionella protection last successful weekday",
+        "state": {
+          "monday": "Monday",
+          "tuesday": "Tuesday",
+          "wednesday": "Wednesday",
+          "thursday": "Thursday",
+          "friday": "Friday",
+          "saturday": "Saturday",
+          "sunday": "Sunday"
+        }
+      },
       "legionella_protection_weekly": {
         "name": "Legionella protection weekly"
       },
@@ -1178,6 +1193,36 @@
       },
       "mixer_one_circuit_room_temperature_comfort": {
         "name": "Circuit 1 room temperature comfort"
+      },
+      "mixer_two_circuit_room_temperature_reduced": {
+        "name": "Circuit 2 room temperature reduced"
+      },
+      "mixer_two_circuit_room_temperature_standard": {
+        "name": "Circuit 2 room temperature standard"
+      },
+      "mixer_two_circuit_room_temperature_comfort": {
+        "name": "Circuit 2 room temperature comfort"
+      },
+      "mixer_three_circuit_room_temperature_reduced": {
+        "name": "Circuit 3 room temperature reduced"
+      },
+      "mixer_three_circuit_room_temperature_standard": {
+        "name": "Circuit 3 room temperature standard"
+      },
+      "mixer_three_circuit_room_temperature_comfort": {
+        "name": "Circuit 3 room temperature comfort"
+      },
+      "mixer_four_circuit_room_temperature_reduced": {
+        "name": "Circuit 4 room temperature reduced"
+      },
+      "mixer_four_circuit_room_temperature_standard": {
+        "name": "Circuit 4 room temperature standard"
+      },
+      "mixer_four_circuit_room_temperature_comfort": {
+        "name": "Circuit 4 room temperature comfort"
+      },
+      "legionella_protection_temperature_setpoint": {
+        "name": "Legionella protection target temperature"
       },
       "circuit_1_heating_curve_slope": {
         "name": "Heating curve 1 slope"

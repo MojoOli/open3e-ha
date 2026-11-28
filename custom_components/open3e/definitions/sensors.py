@@ -28,7 +28,11 @@ from .subfeatures.four_three_way_valve_position import (
     get_four_three_way_valve_position,
 )
 from .subfeatures.gateway_ethernet_ip import get_gateway_ethernet_ip
-from .subfeatures.legionella_protection import LegionellaProtectionWeekday
+from .subfeatures.legionella_protection import (
+    LegionellaProtectionWeekday,
+    get_legionella_protection_time,
+    get_legionella_protection_weekday,
+)
 from .subfeatures.noise_reduction_mode import (
     NoiseReductionMode,
     get_noise_reduction_mode,
@@ -745,6 +749,26 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         entity_registry_enabled_default=False,
         icon="mdi:water-plus",
         data_retriever=lambda data: LegionellaProtectionWeekday.get_lp_weekday(int(data)),
+        options=[wday for wday in LegionellaProtectionWeekday],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.Time.LegionellaProtectionLastSuccessfulStartTime],
+        key="legionella_protection_last_successful_start_time",
+        translation_key="legionella_protection_last_successful_start_time",
+        entity_registry_enabled_default=False,
+        icon="mdi:water-check",
+        data_retriever=get_legionella_protection_time,
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.Time.LegionellaProtectionLastSuccessfulWeekday],
+        device_class=SensorDeviceClass.ENUM,
+        key="legionella_protection_last_successful_weekday",
+        translation_key="legionella_protection_last_successful_weekday",
+        entity_registry_enabled_default=False,
+        icon="mdi:water-check",
+        data_retriever=get_legionella_protection_weekday,
         options=[wday for wday in LegionellaProtectionWeekday],
         required_device=Open3eDevices.Vitodens
     ),

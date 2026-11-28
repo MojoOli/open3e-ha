@@ -96,6 +96,7 @@ class Features:
         MixerThreeCircuitRoomTemperatureSetpoint = Feature(id=428, refresh_interval=60)
         MixerFourCircuitRoomTemperatureSetpoint = Feature(id=430, refresh_interval=60)
         FlowTemperatureTargetSetpoint = Feature(id=527, refresh_interval=30)
+        LegionellaProtectionTargetTemperatureSetpoint = Feature(id=874, refresh_interval=300)
         MixerOneCircuitFlowTemperatureTargetSetpoint = Feature(id=987, refresh_interval=30)
         MixerTwoCircuitFlowTemperatureTargetSetpoint = Feature(id=988, refresh_interval=30)
         MixerThreeCircuitFlowTemperatureTargetSetpoint = Feature(id=989, refresh_interval=30)

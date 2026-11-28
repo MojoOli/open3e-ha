@@ -574,6 +574,21 @@
           "sunday": "Sonntag"
         }
       },
+      "legionella_protection_last_successful_start_time": {
+        "name": "Legionellenschutz letzte erfolgreiche Startzeit"
+      },
+      "legionella_protection_last_successful_weekday": {
+        "name": "Legionellenschutz letzter erfolgreicher Wochentag",
+        "state": {
+          "monday": "Montag",
+          "tuesday": "Dienstag",
+          "wednesday": "Mittwoch",
+          "thursday": "Donnerstag",
+          "friday": "Freitag",
+          "saturday": "Samstag",
+          "sunday": "Sonntag"
+        }
+      },
       "legionella_protection_weekly": {
         "name": "Legionellenschutz wöchentlich"
       },
@@ -1178,6 +1193,36 @@
       },
       "mixer_one_circuit_room_temperature_comfort": {
         "name": "Heizkreis 1 Raumtemperatur Komfort"
+      },
+      "mixer_two_circuit_room_temperature_reduced": {
+        "name": "Heizkreis 2 Raumtemperatur Reduziert"
+      },
+      "mixer_two_circuit_room_temperature_standard": {
+        "name": "Heizkreis 2 Raumtemperatur Normal"
+      },
+      "mixer_two_circuit_room_temperature_comfort": {
+        "name": "Heizkreis 2 Raumtemperatur Komfort"
+      },
+      "mixer_three_circuit_room_temperature_reduced": {
+        "name": "Heizkreis 3 Raumtemperatur Reduziert"
+      },
+      "mixer_three_circuit_room_temperature_standard": {
+        "name": "Heizkreis 3 Raumtemperatur Normal"
+      },
+      "mixer_three_circuit_room_temperature_comfort": {
+        "name": "Heizkreis 3 Raumtemperatur Komfort"
+      },
+      "mixer_four_circuit_room_temperature_reduced": {
+        "name": "Heizkreis 4 Raumtemperatur Reduziert"
+      },
+      "mixer_four_circuit_room_temperature_standard": {
+        "name": "Heizkreis 4 Raumtemperatur Normal"
+      },
+      "mixer_four_circuit_room_temperature_comfort": {
+        "name": "Heizkreis 4 Raumtemperatur Komfort"
+      },
+      "legionella_protection_temperature_setpoint": {
+        "name": "Legionellenschutz Zieltemperatur"
       },
       "circuit_1_heating_curve_slope": {
         "name": "Heizkurve 1 Steigung"

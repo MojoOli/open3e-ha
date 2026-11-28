@@ -15,6 +15,7 @@ from .features import Features
 from .open3e_data import Open3eDataDevice
 from .subfeatures.dhw_hysteresis import DhwHysteresis, get_hysteresis_setpoint
 from .subfeatures.heating_curve import HeatingCurve
+from .subfeatures.legionella_protection import get_legionella_protection_target_temperature
 from .subfeatures.mixer_circuit_property import MixerCircuitProperty
 from .subfeatures.vitoair_quick_mode import get_vitoair_quick_mode
 from .. import Open3eDataUpdateCoordinator
@@ -23,7 +24,8 @@ from ..const import VIESSMANN_TEMP_HEATING_MIN, VIESSMANN_TEMP_HEATING_MAX, VIES
     VIESSMANN_POWER_MIN_WATT_ELECTRICAL_HEATER, VIESSMANN_POWER_WATT_ELECTRICAL_HEATER_STEP, \
     VIESSMANN_SMART_GRID_TEMP_MIN, VIESSMANN_SMART_GRID_TEMP_MAX, VIESSMANN_HYSTERESIS_MIN, VIESSMANN_HYSTERESIS_MAX, \
     VITOAIR_QUICK_MODE_RUNTIME_MIN, VITOAIR_QUICK_MODE_RUNTIME_MAX, VITOAIR_QUICK_MODE_RUNTIME_STEP, \
-    VITOAIR_QUICK_MODE_RUNTIME_DEFAULT
+    VITOAIR_QUICK_MODE_RUNTIME_DEFAULT, VIESSMANN_LEGIONELLA_PROTECTION_TEMP_MIN, \
+    VIESSMANN_LEGIONELLA_PROTECTION_TEMP_MAX
 
 
 @dataclass(frozen=True)
@@ -1391,6 +1393,281 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=False,
         required_capabilities=[Capability.Circuit4],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eNumberEntityDescription(
+        poll_data_features=[Features.Temperature.MixerTwoCircuitRoomTemperatureSetpoint],
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_min_value=VIESSMANN_TEMP_HEATING_MIN,
+        native_max_value=VIESSMANN_TEMP_HEATING_MAX,
+        native_step=1,
+        get_native_value=lambda data: data[Program.Reduced.map_to_api_heating()],
+        set_native_value=lambda value, device, coordinator: coordinator.async_set_program_temperature(
+            set_programs_feature_id=Features.Temperature.MixerTwoCircuitRoomTemperatureSetpoint.id,
+            program=Program.Reduced,
+            temperature=value,
+            device=device
+        ),
+        key="mixer_two_circuit_room_temperature_reduced",
+        translation_key="mixer_two_circuit_room_temperature_reduced",
+        required_capabilities=[Capability.Circuit2],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eNumberEntityDescription(
+        poll_data_features=[Features.Temperature.MixerTwoCircuitRoomTemperatureSetpoint],
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_min_value=VIESSMANN_TEMP_HEATING_MIN,
+        native_max_value=VIESSMANN_TEMP_HEATING_MAX,
+        native_step=1,
+        get_native_value=lambda data: data[Program.Normal.map_to_api_heating()],
+        set_native_value=lambda value, device, coordinator: coordinator.async_set_program_temperature(
+            set_programs_feature_id=Features.Temperature.MixerTwoCircuitRoomTemperatureSetpoint.id,
+            program=Program.Normal,
+            temperature=value,
+            device=device
+        ),
+        key="mixer_two_circuit_room_temperature_standard",
+        translation_key="mixer_two_circuit_room_temperature_standard",
+        required_capabilities=[Capability.Circuit2],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eNumberEntityDescription(
+        poll_data_features=[Features.Temperature.MixerTwoCircuitRoomTemperatureSetpoint],
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_min_value=VIESSMANN_TEMP_HEATING_MIN,
+        native_max_value=VIESSMANN_TEMP_HEATING_MAX,
+        native_step=1,
+        get_native_value=lambda data: data[Program.Comfort.map_to_api_heating()],
+        set_native_value=lambda value, device, coordinator: coordinator.async_set_program_temperature(
+            set_programs_feature_id=Features.Temperature.MixerTwoCircuitRoomTemperatureSetpoint.id,
+            program=Program.Comfort,
+            temperature=value,
+            device=device
+        ),
+        key="mixer_two_circuit_room_temperature_comfort",
+        translation_key="mixer_two_circuit_room_temperature_comfort",
+        required_capabilities=[Capability.Circuit2],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eNumberEntityDescription(
+        poll_data_features=[Features.Temperature.MixerThreeCircuitRoomTemperatureSetpoint],
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_min_value=VIESSMANN_TEMP_HEATING_MIN,
+        native_max_value=VIESSMANN_TEMP_HEATING_MAX,
+        native_step=1,
+        get_native_value=lambda data: data[Program.Reduced.map_to_api_heating()],
+        set_native_value=lambda value, device, coordinator: coordinator.async_set_program_temperature(
+            set_programs_feature_id=Features.Temperature.MixerThreeCircuitRoomTemperatureSetpoint.id,
+            program=Program.Reduced,
+            temperature=value,
+            device=device
+        ),
+        key="mixer_three_circuit_room_temperature_reduced",
+        translation_key="mixer_three_circuit_room_temperature_reduced",
+        required_capabilities=[Capability.Circuit3],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eNumberEntityDescription(
+        poll_data_features=[Features.Temperature.MixerThreeCircuitRoomTemperatureSetpoint],
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_min_value=VIESSMANN_TEMP_HEATING_MIN,
+        native_max_value=VIESSMANN_TEMP_HEATING_MAX,
+        native_step=1,
+        get_native_value=lambda data: data[Program.Normal.map_to_api_heating()],
+        set_native_value=lambda value, device, coordinator: coordinator.async_set_program_temperature(
+            set_programs_feature_id=Features.Temperature.MixerThreeCircuitRoomTemperatureSetpoint.id,
+            program=Program.Normal,
+            temperature=value,
+            device=device
+        ),
+        key="mixer_three_circuit_room_temperature_standard",
+        translation_key="mixer_three_circuit_room_temperature_standard",
+        required_capabilities=[Capability.Circuit3],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eNumberEntityDescription(
+        poll_data_features=[Features.Temperature.MixerThreeCircuitRoomTemperatureSetpoint],
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_min_value=VIESSMANN_TEMP_HEATING_MIN,
+        native_max_value=VIESSMANN_TEMP_HEATING_MAX,
+        native_step=1,
+        get_native_value=lambda data: data[Program.Comfort.map_to_api_heating()],
+        set_native_value=lambda value, device, coordinator: coordinator.async_set_program_temperature(
+            set_programs_feature_id=Features.Temperature.MixerThreeCircuitRoomTemperatureSetpoint.id,
+            program=Program.Comfort,
+            temperature=value,
+            device=device
+        ),
+        key="mixer_three_circuit_room_temperature_comfort",
+        translation_key="mixer_three_circuit_room_temperature_comfort",
+        required_capabilities=[Capability.Circuit3],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eNumberEntityDescription(
+        poll_data_features=[Features.Temperature.MixerFourCircuitRoomTemperatureSetpoint],
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_min_value=VIESSMANN_TEMP_HEATING_MIN,
+        native_max_value=VIESSMANN_TEMP_HEATING_MAX,
+        native_step=1,
+        get_native_value=lambda data: data[Program.Reduced.map_to_api_heating()],
+        set_native_value=lambda value, device, coordinator: coordinator.async_set_program_temperature(
+            set_programs_feature_id=Features.Temperature.MixerFourCircuitRoomTemperatureSetpoint.id,
+            program=Program.Reduced,
+            temperature=value,
+            device=device
+        ),
+        key="mixer_four_circuit_room_temperature_reduced",
+        translation_key="mixer_four_circuit_room_temperature_reduced",
+        required_capabilities=[Capability.Circuit4],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eNumberEntityDescription(
+        poll_data_features=[Features.Temperature.MixerFourCircuitRoomTemperatureSetpoint],
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_min_value=VIESSMANN_TEMP_HEATING_MIN,
+        native_max_value=VIESSMANN_TEMP_HEATING_MAX,
+        native_step=1,
+        get_native_value=lambda data: data[Program.Normal.map_to_api_heating()],
+        set_native_value=lambda value, device, coordinator: coordinator.async_set_program_temperature(
+            set_programs_feature_id=Features.Temperature.MixerFourCircuitRoomTemperatureSetpoint.id,
+            program=Program.Normal,
+            temperature=value,
+            device=device
+        ),
+        key="mixer_four_circuit_room_temperature_standard",
+        translation_key="mixer_four_circuit_room_temperature_standard",
+        required_capabilities=[Capability.Circuit4],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eNumberEntityDescription(
+        poll_data_features=[Features.Temperature.MixerFourCircuitRoomTemperatureSetpoint],
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_min_value=VIESSMANN_TEMP_HEATING_MIN,
+        native_max_value=VIESSMANN_TEMP_HEATING_MAX,
+        native_step=1,
+        get_native_value=lambda data: data[Program.Comfort.map_to_api_heating()],
+        set_native_value=lambda value, device, coordinator: coordinator.async_set_program_temperature(
+            set_programs_feature_id=Features.Temperature.MixerFourCircuitRoomTemperatureSetpoint.id,
+            program=Program.Comfort,
+            temperature=value,
+            device=device
+        ),
+        key="mixer_four_circuit_room_temperature_comfort",
+        translation_key="mixer_four_circuit_room_temperature_comfort",
+        required_capabilities=[Capability.Circuit4],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eNumberEntityDescription(
+        poll_data_features=[Features.State.FlowCircuit1HeatingCurve],
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=NumberDeviceClass.TEMPERATURE,
+        entity_registry_enabled_default=False,
+        icon="mdi:plus-minus-variant",
+        native_min_value=-13,
+        native_max_value=40,
+        native_step=1,
+        get_native_value=lambda data: data[HeatingCurve.Level],
+        set_native_value=lambda value, device, coordinator: coordinator.async_set_heating_curve(
+            feature_id=Features.State.FlowCircuit1HeatingCurve.id,
+            heating_curve=HeatingCurve.Level,
+            value=value,
+            device=device
+        ),
+        key="circuit_1_heating_curve_level",
+        translation_key="circuit_1_heating_curve_level",
+        required_capabilities=[Capability.Circuit1],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eNumberEntityDescription(
+        poll_data_features=[Features.State.FlowCircuit2HeatingCurve],
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=NumberDeviceClass.TEMPERATURE,
+        entity_registry_enabled_default=False,
+        icon="mdi:plus-minus-variant",
+        native_min_value=-13,
+        native_max_value=40,
+        native_step=1,
+        get_native_value=lambda data: data[HeatingCurve.Level],
+        set_native_value=lambda value, device, coordinator: coordinator.async_set_heating_curve(
+            feature_id=Features.State.FlowCircuit2HeatingCurve.id,
+            heating_curve=HeatingCurve.Level,
+            value=value,
+            device=device
+        ),
+        key="circuit_2_heating_curve_level",
+        translation_key="circuit_2_heating_curve_level",
+        required_capabilities=[Capability.Circuit2],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eNumberEntityDescription(
+        poll_data_features=[Features.State.FlowCircuit3HeatingCurve],
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=NumberDeviceClass.TEMPERATURE,
+        entity_registry_enabled_default=False,
+        icon="mdi:plus-minus-variant",
+        native_min_value=-13,
+        native_max_value=40,
+        native_step=1,
+        get_native_value=lambda data: data[HeatingCurve.Level],
+        set_native_value=lambda value, device, coordinator: coordinator.async_set_heating_curve(
+            feature_id=Features.State.FlowCircuit3HeatingCurve.id,
+            heating_curve=HeatingCurve.Level,
+            value=value,
+            device=device
+        ),
+        key="circuit_3_heating_curve_level",
+        translation_key="circuit_3_heating_curve_level",
+        required_capabilities=[Capability.Circuit3],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eNumberEntityDescription(
+        poll_data_features=[Features.State.FlowCircuit4HeatingCurve],
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=NumberDeviceClass.TEMPERATURE,
+        entity_registry_enabled_default=False,
+        icon="mdi:plus-minus-variant",
+        native_min_value=-13,
+        native_max_value=40,
+        native_step=1,
+        get_native_value=lambda data: data[HeatingCurve.Level],
+        set_native_value=lambda value, device, coordinator: coordinator.async_set_heating_curve(
+            feature_id=Features.State.FlowCircuit4HeatingCurve.id,
+            heating_curve=HeatingCurve.Level,
+            value=value,
+            device=device
+        ),
+        key="circuit_4_heating_curve_level",
+        translation_key="circuit_4_heating_curve_level",
+        required_capabilities=[Capability.Circuit4],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eNumberEntityDescription(
+        poll_data_features=[Features.Temperature.LegionellaProtectionTargetTemperatureSetpoint],
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=NumberDeviceClass.TEMPERATURE,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        icon="mdi:water-plus",
+        native_min_value=VIESSMANN_LEGIONELLA_PROTECTION_TEMP_MIN,
+        native_max_value=VIESSMANN_LEGIONELLA_PROTECTION_TEMP_MAX,
+        native_step=1,
+        get_native_value=get_legionella_protection_target_temperature,
+        set_native_value=lambda value, device, coordinator: coordinator.async_set_legionella_protection_temperature(
+            feature_id=Features.Temperature.LegionellaProtectionTargetTemperatureSetpoint.id,
+            temperature=value,
+            device=device
+        ),
+        key="legionella_protection_temperature_setpoint",
+        translation_key="legionella_protection_temperature_setpoint",
         required_device=Open3eDevices.Vitodens
     ),
 
