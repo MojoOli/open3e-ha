@@ -8,6 +8,7 @@
   "dependencies": [
     "frontend",
     "http",
+    "lovelace",
     "mqtt"
   ],
   "documentation": "https://github.com/MojoOli/open3e-ha",

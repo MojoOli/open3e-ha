@@ -13,6 +13,8 @@ from typing import TYPE_CHECKING
 
 from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
+from homeassistant.components.lovelace.const import LOVELACE_DATA
+from homeassistant.components.lovelace.resources import ResourceStorageCollection
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import callback
 from homeassistant.helpers import config_validation as cv
@@ -60,9 +62,44 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         [StaticPathConfig(FRONTEND_URL, str(FRONTEND_FILE), cache_headers=False)]
     )
     # The version in the URL makes browsers fetch a new card after an update.
-    add_extra_js_url(hass, f"{FRONTEND_URL}?v={integration.version}")
+    await _async_register_card(hass, f"{FRONTEND_URL}?v={integration.version}")
 
     return True
+
+
+async def _async_register_card(hass: HomeAssistant, url: str) -> None:
+    """Add the card as a dashboard resource, or as an extra frontend module where resources come from YAML.
+
+    A resource is loaded once the frontend has started and also reaches Cast devices, which ignore extra modules.
+    An existing resource of an older version is updated instead of adding a second one.
+    """
+    resources = hass.data[LOVELACE_DATA].resources
+    if not isinstance(resources, ResourceStorageCollection):
+        add_extra_js_url(hass, url)
+        return
+
+    # Loads the stored resources if the frontend hasn't asked for them yet
+    await resources.async_get_info()
+    for item in resources.async_items():
+        if item["url"].split("?")[0] != FRONTEND_URL:
+            continue
+        if item["url"] != url:
+            await resources.async_update_item(item["id"], {"res_type": "module", "url": url})
+        return
+
+    await resources.async_create_item({"res_type": "module", "url": url})
+
+
+async def _async_unregister_card(hass: HomeAssistant) -> None:
+    """Remove the card's dashboard resource again."""
+    resources = hass.data[LOVELACE_DATA].resources
+    if not isinstance(resources, ResourceStorageCollection):
+        return
+
+    await resources.async_get_info()
+    for item in resources.async_items():
+        if item["url"].split("?")[0] == FRONTEND_URL:
+            await resources.async_delete_item(item["id"])
 
 
 async def async_setup_entry(
@@ -115,6 +152,15 @@ async def async_unload_entry(
     entry.runtime_data.coordinator.prepare_shutdown()
 
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(
+        hass: HomeAssistant,
+        entry: Open3eDataConfigEntry,
+) -> None:
+    """Remove the schedule card's dashboard resource together with the last config entry."""
+    if not any(other.entry_id != entry.entry_id for other in hass.config_entries.async_entries(DOMAIN)):
+        await _async_unregister_card(hass)
 
 
 async def async_reload_entry(
