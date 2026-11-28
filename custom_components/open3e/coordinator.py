@@ -259,7 +259,7 @@ class Open3eDataUpdateCoordinator(DataUpdateCoordinator):
             self,
             mode: DmwMode,
             dmw_state_feature_id: int,
-            dmw_efficiency_mode_feature_id: int,
+            dmw_efficiency_mode_feature_id: int | None,
             device: Open3eDataDevice
     ):
         await self.__client.async_set_dmw_mode(
@@ -270,7 +270,11 @@ class Open3eDataUpdateCoordinator(DataUpdateCoordinator):
             device_id=device.id
         )
 
-        self.async_refresh_feature(device, [dmw_state_feature_id, dmw_efficiency_mode_feature_id])
+        self.async_refresh_feature(
+            device,
+            [dmw_state_feature_id] if dmw_efficiency_mode_feature_id is None
+            else [dmw_state_feature_id, dmw_efficiency_mode_feature_id]
+        )
 
     async def async_set_max_power_electrical_heater(
             self,

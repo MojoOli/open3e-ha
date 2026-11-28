@@ -295,7 +295,7 @@ class Open3eMqttClient:
             raise Open3eError(exception)
 
     async def async_set_dmw_mode(self, hass: HomeAssistant, mode: DmwMode, dmw_state_feature_id: int,
-                                 dmw_efficiency_mode_feature_id: int, device_id: int):
+                                 dmw_efficiency_mode_feature_id: int | None, device_id: int):
         try:
             _LOGGER.debug(f"Setting DMW mode to {mode}")
 
@@ -312,6 +312,9 @@ class Open3eMqttClient:
                 case DmwMode.Comfort:
                     state_payload = "0101"
                     efficiency_payload = 2
+                case DmwMode.Gas:
+                    # A device without a selectable efficiency, such as a Vitodens, only switches on
+                    state_payload = "0101"
                 case DmwMode.Off:
                     state_payload = "0000"
 
@@ -325,7 +328,7 @@ class Open3eMqttClient:
                     )
                 )
 
-            if efficiency_payload is not None:
+            if efficiency_payload is not None and dmw_efficiency_mode_feature_id is not None:
                 await self.__async_publish_command(
                     hass=hass,
                     payload=self.__write_json_payload(
