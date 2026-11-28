@@ -1,0 +1,1 @@
+The card imports `lit-core.min.js`, the unmodified prebuilt bundle of Lit 3.3.3 (BSD-3-Clause) from github.com/lit/dist, tag v3.3.3, file `core/lit-core.min.js`. To update it, copy that file from the new tag and change the `?v=` in the import of the card.

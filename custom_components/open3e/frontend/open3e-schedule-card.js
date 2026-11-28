@@ -3,12 +3,18 @@
  * Open3e schedule card: shows and edits the weekly time schedule of an Open3e schedule sensor
  * (heating circuits, domestic hot water, DHW circulation of a Vitodens).
  *
- * Dependency free, no build step. Card type: custom:open3e-schedule-card
+ * Built with Lit, vendored as lit-core.min.js (Lit 3.3.3, BSD-3-Clause, the unmodified core/lit-core.min.js of
+ * github.com/lit/dist at tag v3.3.3). To update it, copy core/lit-core.min.js of the new tag and change the version in
+ * the import below. No build step. Card type: custom:open3e-schedule-card
  *
  *   type: custom:open3e-schedule-card
  *   entity: sensor.<device>_circuit_1_schedule
  *   title: Heating circuit 1   # optional
  */
+
+// @ts-ignore: the vendored bundle ships without type declarations
+import { LitElement, html, css, nothing } from "./lit-core.min.js?v=3.3.3";
+
 
 /**
  * @typedef {{entity: string, title?: string}} CardConfig
@@ -38,8 +44,6 @@ const OPTIMISTIC_MS = 20000;
 
 const STRINGS = {
   en: {
-    days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-    daysShort: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     now: "Now",
     today: "Today",
     mode: {
@@ -78,8 +82,6 @@ const STRINGS = {
     },
   },
   de: {
-    days: ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"],
-    daysShort: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
     now: "Jetzt",
     today: "Heute",
     mode: {
@@ -127,102 +129,141 @@ const COLORS = {
   other: "var(--o3e-color-other, var(--secondary-text-color, #727272))",
 };
 
-const STYLE = `
+const STYLE = css`
   :host { display: block; color-scheme: light; }
   :host([dark]) { color-scheme: dark; }
   * { box-sizing: border-box; }
-  ha-card, .card { display: block; padding: 12px 12px 8px; }
-  .header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-    padding: 4px 4px 8px; }
-  .title { font-size: 18px; font-weight: 500; color: var(--primary-text-color); overflow-wrap: anywhere; }
-  .current { display: inline-flex; align-items: center; gap: 6px; font-size: 14px;
-    color: var(--secondary-text-color); }
-  .current b { color: var(--primary-text-color); font-weight: 500; }
+  .card { display: block; padding: 12px 12px 8px; }
+  .header {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 4px 4px 8px;
+    .title { font-size: 18px; font-weight: 500; color: var(--primary-text-color); overflow-wrap: anywhere; }
+    .current {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 14px;
+      color: var(--secondary-text-color);
+      b { color: var(--primary-text-color); font-weight: 500; }
+    }
+  }
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
   .message { padding: 16px 4px; color: var(--secondary-text-color); }
-  .axis-row, .row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; column-gap: 8px;
-    align-items: center; }
-  .axis { position: relative; height: 16px; font-size: 11px; color: var(--secondary-text-color); }
-  .axis span { position: absolute; top: 0; transform: translateX(-50%); }
-  .axis span:first-child { transform: none; }
-  .axis span:last-child { transform: translateX(-100%); }
+  .axis-row, .row {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; column-gap: 8px; align-items: center;
+  }
+  .axis {
+    position: relative; height: 16px; font-size: 11px; color: var(--secondary-text-color);
+    span { position: absolute; top: 0; transform: translateX(-50%); }
+    span:first-child { transform: none; }
+    span:last-child { transform: translateX(-100%); }
+  }
   .day { border-top: 1px solid var(--divider-color); }
-  .day:first-of-type { border-top: 0; }
-  .row { min-height: 52px; padding: 4px 0 4px 4px; color: var(--primary-text-color); }
+  .row {
+    min-height: 52px; padding: 4px 0 4px 4px; color: var(--primary-text-color);
+    .name { font-size: 14px; font-weight: 500; }
+    .name.today { color: var(--primary-color); font-weight: 700; }
+  }
   button:focus-visible, input:focus-visible, select:focus-visible {
-    outline: 2px solid var(--primary-color); outline-offset: 1px; }
-  .name { font-size: 14px; font-weight: 500; }
-  .name.today { color: var(--primary-color); font-weight: 700; }
-  button.edit { border: 0; background: transparent; color: var(--secondary-text-color); border-radius: 50%;
-    -webkit-tap-highlight-color: transparent; }
-  button.edit:hover { background: var(--secondary-background-color); color: var(--primary-text-color); }
-  button.edit:disabled { opacity: 0.3; }
-  dialog { padding: 0; border: 0; border-radius: 16px; width: min(560px, calc(100vw - 32px));
+    outline: 2px solid var(--primary-color); outline-offset: 1px;
+  }
+  dialog {
+    padding: 0; border: 0; border-radius: 16px; width: min(560px, calc(100vw - 32px));
     max-height: calc(100dvh - 32px); color: var(--primary-text-color);
     background: var(--ha-card-background, var(--card-background-color, #fff));
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); }
-  dialog[open] { display: flex; flex-direction: column; }
-  dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
-  .dialog-header { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 20px;
-    border-bottom: 1px solid var(--divider-color); }
-  .dialog-title { flex: 1; min-width: 0; }
-  .dialog-title h2 { margin: 0; font-size: 20px; font-weight: 500; }
-  .dialog-title div { font-size: 13px; color: var(--secondary-text-color); overflow-wrap: anywhere; }
-  .dialog-body { overflow-y: auto; overscroll-behavior: contain; flex: 1; }
-  .dialog-footer { padding: 12px 20px; border-top: 1px solid var(--divider-color); }
-  @media (max-width: 600px) {
-    dialog { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
-    .dialog-footer { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    &[open] { display: flex; flex-direction: column; }
+    &::backdrop { background: rgba(0, 0, 0, 0.45); }
+    @media (max-width: 600px) {
+      width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0;
+    }
   }
-  .bar { position: relative; height: 22px; border-radius: 6px; overflow: hidden;
-    background: var(--o3e-track, var(--divider-color)); }
-  .bar .default { position: absolute; inset: 0; opacity: 0.3; }
-  .bar .seg { position: absolute; top: 0; bottom: 0; }
-  .bar .ticks { position: absolute; inset: 0; pointer-events: none;
-    background: repeating-linear-gradient(to right, transparent 0, transparent calc(12.5% - 1px),
-      var(--card-background-color, #fff) calc(12.5% - 1px), var(--card-background-color, #fff) 12.5%);
-    opacity: 0.85; }
-  .times { grid-column: 2; display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12px;
-    color: var(--secondary-text-color); min-height: 16px; }
-  .times span { display: inline-flex; align-items: center; gap: 4px; }
-  .times .dot { width: 8px; height: 8px; }
+  .dialog-header {
+    display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 20px;
+    border-bottom: 1px solid var(--divider-color);
+    .dialog-title {
+      flex: 1; min-width: 0;
+      h2 { margin: 0; font-size: 20px; font-weight: 500; }
+      div { font-size: 13px; color: var(--secondary-text-color); overflow-wrap: anywhere; }
+    }
+  }
+  .dialog-body { overflow-y: auto; overscroll-behavior: contain; flex: 1; }
+  .dialog-footer {
+    padding: 12px 20px; border-top: 1px solid var(--divider-color);
+    @media (max-width: 600px) { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  }
+  .bar {
+    position: relative; height: 22px; border-radius: 6px; overflow: hidden;
+    background: var(--o3e-track, var(--divider-color));
+    .default { position: absolute; inset: 0; opacity: 0.3; }
+    .seg { position: absolute; top: 0; bottom: 0; }
+    .ticks {
+      position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(to right, transparent 0, transparent calc(12.5% - 1px),
+        var(--card-background-color, #fff) calc(12.5% - 1px), var(--card-background-color, #fff) 12.5%);
+      opacity: 0.85;
+    }
+  }
+  .times {
+    grid-column: 2; display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12px;
+    color: var(--secondary-text-color); min-height: 16px;
+    span { display: inline-flex; align-items: center; gap: 4px; }
+    .dot { width: 8px; height: 8px; }
+  }
   .editor { padding: 16px 20px; display: grid; gap: 16px; }
   .preview { display: grid; gap: 2px; }
   .hint { font-size: 12px; color: var(--secondary-text-color); }
   .phases { display: grid; gap: 12px; }
-  .phase { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; padding-bottom: 12px;
-    border-bottom: 1px dashed var(--divider-color); }
-  .phase:last-child { border-bottom: 0; padding-bottom: 0; }
-  .field { display: grid; gap: 2px; font-size: 12px; color: var(--secondary-text-color); flex: 1 1 110px;
-    min-width: 0; }
-  .field.mode { flex: 2 1 150px; }
-  .field.selector { color: var(--primary-text-color); }
-  input, select { font: inherit; font-size: 16px; min-height: 44px; width: 100%; padding: 0 8px;
+  .phase {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; padding-bottom: 12px;
+    border-bottom: 1px dashed var(--divider-color);
+    &:last-child { border-bottom: 0; padding-bottom: 0; }
+  }
+  .field {
+    display: grid; gap: 2px; font-size: 12px; color: var(--secondary-text-color); flex: 1 1 110px; min-width: 0;
+    &.mode { flex: 2 1 150px; }
+    &.selector { color: var(--primary-text-color); }
+  }
+  input, select {
+    font: inherit; font-size: 16px; min-height: 44px; width: 100%; padding: 0 8px;
     color: var(--primary-text-color); background: var(--card-background-color, #fff);
-    border: 1px solid var(--divider-color); border-radius: 8px; }
+    border: 1px solid var(--divider-color); border-radius: 8px;
+  }
   input[aria-invalid="true"] { border-color: var(--error-color, #db4437); }
-  button { font: inherit; font-size: 14px; min-height: 44px; min-width: 44px; padding: 0 16px; cursor: pointer;
+  button {
+    font: inherit; font-size: 14px; min-height: 44px; min-width: 44px; padding: 0 16px; cursor: pointer;
     color: var(--primary-text-color); background: var(--card-background-color, #fff);
-    border: 1px solid var(--divider-color); border-radius: 8px; }
-  button:disabled { opacity: 0.5; cursor: default; }
-  button.primary { color: var(--text-primary-color, #fff); background: var(--primary-color);
-    border-color: var(--primary-color); }
-  button.icon { padding: 0; flex: none; display: inline-flex; align-items: center; justify-content: center; }
-  button.icon svg { width: 22px; height: 22px; }
+    border: 1px solid var(--divider-color); border-radius: 8px;
+    &:disabled { opacity: 0.5; cursor: default; }
+    &.primary, &.chip[aria-pressed="true"] {
+      color: var(--text-primary-color, #fff); background: var(--primary-color); border-color: var(--primary-color);
+    }
+    &.icon {
+      padding: 0; flex: none; display: inline-flex; align-items: center; justify-content: center;
+      svg { width: 22px; height: 22px; }
+    }
+    &.edit {
+      border: 0; background: transparent; color: var(--secondary-text-color); border-radius: 50%;
+      -webkit-tap-highlight-color: transparent;
+      &:hover { background: var(--secondary-background-color); color: var(--primary-text-color); }
+      &:disabled { opacity: 0.3; }
+    }
+    &.chip { border-radius: 22px; padding: 0 14px; }
+  }
   .phase-error { flex: 1 0 100%; font-size: 12px; color: var(--error-color, #db4437); }
-  .copy { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .copy .label { font-size: 14px; color: var(--secondary-text-color); margin-right: 4px; }
-  button.chip { border-radius: 22px; padding: 0 14px; }
-  button.chip[aria-pressed="true"] { color: var(--text-primary-color, #fff); background: var(--primary-color);
-    border-color: var(--primary-color); }
-  .error { font-size: 14px; color: var(--error-color, #db4437); }
-  .error:empty { display: none; }
+  .copy {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    .label { font-size: 14px; color: var(--secondary-text-color); margin-right: 4px; }
+  }
+  .error {
+    font-size: 14px; color: var(--error-color, #db4437);
+    &:empty { display: none; }
+  }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
-  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 4px 4px; font-size: 12px;
-    color: var(--secondary-text-color); border-top: 1px solid var(--divider-color); margin-top: 4px; }
-  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 4px 4px; font-size: 12px;
+    color: var(--secondary-text-color); border-top: 1px solid var(--divider-color); margin-top: 4px;
+    span { display: inline-flex; align-items: center; gap: 4px; }
+  }
   @media (max-width: 360px) {
-    ha-card, .card { padding: 8px 8px 4px; }
+    .card { padding: 8px 8px 4px; }
     .axis-row, .row { grid-template-columns: 34px minmax(0, 1fr) 44px; column-gap: 6px; }
   }
 `;
@@ -231,46 +272,6 @@ const TRASH_PATH = "M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,
 const CHEVRON_RIGHT_PATH = "M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z";
 const CLOSE_PATH =
   "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z";
-
-/**
- * Create an element with attributes, properties and children (strings become text nodes).
- * @param {string} tag
- * @param {{[name: string]: any}} [props]
- * @param {...any} children
- * @returns {any} the element (any: callers set properties like disabled or value on it)
- */
-function h(tag, props = {}, ...children) {
-  const el = document.createElement(tag);
-  for (const [key, value] of Object.entries(props)) {
-    if (value === undefined || value === null || value === false) continue;
-    if (key === "class") el.className = value;
-    else if (key === "text") el.textContent = value;
-    else if (key.startsWith("on")) el.addEventListener(key.slice(2), value);
-    else if (key === "value" || key === "disabled" || key === "hidden") el[key] = value;
-    else el.setAttribute(key, value === true ? "" : String(value));
-  }
-  for (const child of children.flat()) {
-    if (child === undefined || child === null || child === false) continue;
-    el.append(child);
-  }
-  return el;
-}
-
-/**
- * @param {string} path SVG path data of a 24x24 icon
- * @returns {SVGSVGElement}
- */
-function svgIcon(path) {
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  const p = document.createElementNS(ns, "path");
-  p.setAttribute("d", path);
-  p.setAttribute("fill", "currentColor");
-  svg.append(p);
-  return svg;
-}
 
 /**
  * Minutes since midnight of HH:MM, null if invalid. 24:00 is only allowed as an end.
@@ -297,6 +298,52 @@ function toTime(minutes) {
 }
 
 /**
+ * @param {Phase[]} phases
+ * @returns {Phase[]} the phases with HH:MM times and a numeric mode
+ */
+function normalizePhases(phases) {
+  return phases.map((p) => ({
+    start: toTime(toMinutes(p.start) ?? 0),
+    stop: toTime(toMinutes(p.stop, true) ?? 0),
+    mode: Number(p.mode),
+  }));
+}
+
+/**
+ * @param {Phase} a
+ * @param {Phase} b
+ * @returns {number} sort order by start time
+ */
+function byStart(a, b) {
+  return (toMinutes(a.start) ?? 0) - (toMinutes(b.start) ?? 0);
+}
+
+/** @type {Map<string, Intl.DateTimeFormat>} */
+const weekdayFormats = new Map();
+
+/**
+ * The name of a weekday from the browser's locale data.
+ * @param {string} language
+ * @param {number} index Monday = 0
+ * @param {"long" | "short"} style
+ * @returns {string}
+ */
+function weekdayName(language, index, style) {
+  const id = `${language}/${style}`;
+  let format = weekdayFormats.get(id);
+  if (!format) {
+    try {
+      format = new Intl.DateTimeFormat(language, { weekday: style, timeZone: "UTC" });
+    } catch {
+      format = new Intl.DateTimeFormat("en", { weekday: style, timeZone: "UTC" }); // not a valid language tag
+    }
+    weekdayFormats.set(id, format);
+  }
+  // 2024-01-01 was a Monday; the abbreviation dot of some languages ("Mo.") is dropped
+  return format.format(Date.UTC(2024, 0, 1 + index)).replace(/\.$/, "");
+}
+
+/**
  * Index of today (Monday = 0) in the time zone of Home Assistant where the browser supports Temporal.
  * @param {string} [timeZone]
  * @returns {number}
@@ -308,7 +355,7 @@ function todayIndex(timeZone) {
     if (temporal) {
       return temporal.Now.plainDateISO(timeZone || undefined).dayOfWeek - 1;
     }
-  } catch (_) {
+  } catch {
     // unknown time zone: fall through to the browser's local time
   }
   return (new Date().getDay() + 6) % 7;
@@ -376,28 +423,63 @@ function findFreeSlot(phases) {
   return start < stop ? [start, stop] : null;
 }
 
-class Open3eScheduleCard extends HTMLElement {
+/** Home Assistant's time selector configuration: HH:MM without seconds. */
+const TIME_SELECTOR = { time: { no_second: true } };
+
+/**
+ * An icon from the path data of a 24x24 icon.
+ * @param {string} path
+ */
+const icon = (path) => html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d=${path} fill="currentColor"></path></svg>`;
+
+// The bundle has no type declarations: type the parts of LitElement the card uses
+const LitBase = /** @type {new () => HTMLElement & {renderRoot: ShadowRoot}} */ (LitElement);
+
+class Open3eScheduleCard extends LitBase {
+  static styles = STYLE;
+
+  static properties = {
+    hass: { attribute: false },
+    _config: { state: true },
+    _openDay: { state: true },
+    _draft: { state: true },
+    _copyTo: { state: true },
+    _busy: { state: true },
+    _saveError: { state: true },
+    _optimistic: { state: true },
+    _useHaSelectors: { state: true },
+  };
+
   /**
    * @param {HomeAssistant} hass
    * @returns {{entity: string}}
    */
   static getStubConfig(hass) {
-    const entity = Object.entries(hass?.states ?? {}).find(
+    const found = Object.entries(hass?.states ?? {}).find(
       ([id, state]) =>
         id.startsWith("sensor.") && state.attributes?.kind !== undefined && state.attributes?.max_phases !== undefined,
     );
-    return { entity: entity ? entity[0] : "" };
+    return { entity: found?.[0] ?? "" };
   }
+
+  #nextKey = 1;
+  #opening = false;
+  /** @type {StateObject | undefined | null} the entity state of the last render with hass, null before one */
+  #renderedState = null;
+  /** @type {unknown} hass.locale of the last render, to follow a change of the language */
+  #renderedLocale = null;
+  /** @type {unknown} hass.themes of the last render, to follow a change of the theme */
+  #renderedThemes = null;
+  /** @type {{json: string, selector: object} | null} keeps the selector object of the mode dropdown stable */
+  #modeSelectorCache = null;
 
   constructor() {
     super();
-    this.attachShadow({ mode: "open" });
+    // Reactive properties are assigned here, not declared as class fields, so they keep Lit's accessors.
+    /** @type {HomeAssistant | undefined} */
+    this.hass = undefined;
     /** @type {CardConfig | null} */
     this._config = null;
-    /** @type {HomeAssistant | null} */
-    this._hass = null;
-    /** @type {StateObject | undefined} */
-    this._stateObj = undefined;
     /** @type {number | null} index of the day in the open editor */
     this._openDay = null;
     /** @type {DraftPhase[]} */
@@ -408,15 +490,7 @@ class Open3eScheduleCard extends HTMLElement {
     this._saveError = "";
     /** @type {{[index: number]: {phases: Phase[], before: string | undefined, at: number}}} */
     this._optimistic = {};
-    this._nextKey = 1;
-    this._rendered = false;
     this._useHaSelectors = false;
-    /** @type {any} element references of the card, set with the skeleton (any: many lookups of known elements) */
-    this._els = null;
-    /** @type {{wrapper: HTMLElement, row: any, edit: any}[]} */
-    this._dayEls = [];
-    /** @type {any} element references of the open editor */
-    this._editor = null;
   }
 
   /** @param {CardConfig} config */
@@ -425,17 +499,7 @@ class Open3eScheduleCard extends HTMLElement {
       throw new Error("The card needs an entity.");
     }
     this._config = { ...config };
-    this._stateObj = undefined;
     this._openDay = null;
-    this._rendered = false;
-    if (this._hass) this._update();
-  }
-
-  /** @param {HomeAssistant} hass */
-  set hass(hass) {
-    this._hass = hass;
-    this.toggleAttribute("dark", Boolean(hass?.themes?.darkMode));
-    this._update();
   }
 
   /** @returns {number} */
@@ -448,69 +512,115 @@ class Open3eScheduleCard extends HTMLElement {
     return { columns: 12, rows: "auto", min_columns: 6 };
   }
 
+  /**
+   * Home Assistant sets hass on every state change of any entity: render again only where this entity, the language
+   * or the theme changed.
+   * @param {Map<string, unknown>} changed
+   * @returns {boolean}
+   */
+  shouldUpdate(changed) {
+    this.toggleAttribute("dark", Boolean(this.hass?.themes?.darkMode));
+    const stateObj = this.#stateObj;
+    const unchanged = stateObj === this.#renderedState && this.hass?.locale === this.#renderedLocale
+      && this.hass?.themes === this.#renderedThemes;
+    if (changed.size === 1 && changed.has("hass") && unchanged) return false;
+    if (this.hass) {
+      this.#renderedState = stateObj;
+      this.#renderedLocale = this.hass.locale;
+      this.#renderedThemes = this.hass.themes;
+    }
+    return true;
+  }
+
+  /** Open or close the native dialog as the state says. */
+  updated() {
+    const dialog = this.#dialog;
+    if (!dialog) return;
+    if (this._openDay !== null && !dialog.open) {
+      dialog.showModal();
+      const body = dialog.querySelector(".dialog-body");
+      if (body) body.scrollTop = 0;
+    } else if (this._openDay === null && dialog.open) {
+      dialog.close();
+    }
+  }
+
   // ----- helpers
+
+  /** @returns {HTMLDialogElement | null} */
+  get #dialog() {
+    return this.renderRoot?.querySelector("dialog") ?? null;
+  }
+
+  /** @returns {StateObject | undefined} */
+  get #stateObj() {
+    return this._config ? this.hass?.states?.[this._config.entity] : undefined;
+  }
+
+  /** @returns {string} the language of Home Assistant's frontend, as the user set it */
+  get #language() {
+    return String(this.hass?.locale?.language ?? this.hass?.language ?? "en");
+  }
 
   /**
    * @param {string} key dotted path into STRINGS
-   * @returns {any} a string, or an array for the day names
+   * @param {{[name: string]: string | number}} [vars]
+   * @returns {string}
    */
-  _lookup(key) {
-    const language = String(this._hass?.locale?.language ?? this._hass?.language ?? "en").toLowerCase();
+  #t(key, vars = {}) {
+    const language = this.#language.toLowerCase();
     const strings = /** @type {{[language: string]: any}} */ (STRINGS);
     const dictionary = strings[language] ?? strings[language.split("-")[0]] ?? STRINGS.en;
     /** @param {any} source */
     const find = (source) => key.split(".").reduce((node, part) => node?.[part], source);
-    return find(dictionary) ?? find(STRINGS.en);
-  }
-
-  /**
-   * @param {string} key
-   * @param {{[name: string]: string | number}} [vars]
-   * @returns {string}
-   */
-  _t(key, vars = {}) {
-    let text = this._lookup(key);
+    let text = find(dictionary) ?? find(STRINGS.en);
     if (typeof text !== "string") return key;
     for (const [name, value] of Object.entries(vars)) text = text.replaceAll(`{${name}}`, String(value));
     return text;
   }
 
   /**
-   * @param {number} index
-   * @returns {string}
+   * @param {number} index Monday = 0
+   * @param {"long" | "short"} [style]
+   * @returns {string} the weekday name in the user's language
    */
-  _dayName(index) {
-    return this._lookup("days")?.[index] ?? DAY_KEYS[index];
+  #dayName(index, style = "long") {
+    return weekdayName(this.#language, index, style);
   }
 
   /** @returns {ScheduleAttributes} */
-  get _attributes() {
-    return this._stateObj?.attributes ?? {};
+  get #attributes() {
+    return this.#stateObj?.attributes ?? {};
   }
 
   /** @returns {number} */
-  get _maxPhases() {
-    return Number(this._attributes.max_phases) || 8;
+  get #maxPhases() {
+    return Number(this.#attributes.max_phases) || 8;
   }
 
   /** @returns {"domestic_hot_water" | "circuit"} */
-  get _kind() {
-    return this._attributes.kind === "domestic_hot_water" ? "domestic_hot_water" : "circuit";
+  get #kind() {
+    return this.#attributes.kind === "domestic_hot_water" ? "domestic_hot_water" : "circuit";
   }
 
   /** @returns {string} */
-  get _defaultLabel() {
-    return this._kind === "circuit" ? "reduced" : "off";
+  get #defaultLabel() {
+    return this.#kind === "circuit" ? "reduced" : "off";
+  }
+
+  /** @returns {string} */
+  get #title() {
+    return this._config?.title || this.#attributes.friendly_name || this._config?.entity || "";
   }
 
   /**
    * value (number) to label (reduced, normal, comfort, on) of the modes the integration offers
    * @returns {Map<number, string>}
    */
-  get _modeLabels() {
+  get #modeLabels() {
     /** @type {Map<number, string>} */
     const labels = new Map();
-    for (const mode of this._attributes.modes ?? []) labels.set(Number(mode.value), String(mode.label));
+    for (const mode of this.#attributes.modes ?? []) labels.set(Number(mode.value), String(mode.label));
     return labels;
   }
 
@@ -518,32 +628,32 @@ class Open3eScheduleCard extends HTMLElement {
    * @param {string} label
    * @returns {string}
    */
-  _modeText(label) {
-    return this._t(`mode.${label}`);
+  #modeText(label) {
+    return this.#t(`mode.${label}`);
   }
 
   /**
    * @param {number | string} value
    * @returns {string}
    */
-  _modeName(value) {
-    const label = this._modeLabels.get(Number(value));
-    return label ? this._modeText(label) : this._t("modeNumber", { mode: value });
+  #modeName(value) {
+    const label = this.#modeLabels.get(Number(value));
+    return label ? this.#modeText(label) : this.#t("modeNumber", { mode: value });
   }
 
   /**
    * @param {number | string} value
    * @returns {string} CSS color
    */
-  _modeColor(value) {
-    return this._labelColor(this._modeLabels.get(Number(value)));
+  #modeColor(value) {
+    return this.#labelColor(this.#modeLabels.get(Number(value)));
   }
 
   /**
    * @param {string} [label]
    * @returns {string} CSS color
    */
-  _labelColor(label) {
+  #labelColor(label) {
     return (/** @type {{[label: string]: string}} */ (COLORS))[label ?? ""] ?? COLORS.other;
   }
 
@@ -552,229 +662,131 @@ class Open3eScheduleCard extends HTMLElement {
    * @param {number} index
    * @returns {Phase[] | null}
    */
-  _savedPhases(index) {
-    const reported = /** @type {Phase[] | undefined} */ (this._attributes[DAY_KEYS[index]]);
+  #savedPhases(index) {
+    const reported = /** @type {Phase[] | undefined} */ (this.#attributes[DAY_KEYS[index]]);
     const pending = this._optimistic[index];
-    if (pending) {
-      if (JSON.stringify(reported) === pending.before && Date.now() - pending.at < OPTIMISTIC_MS) {
-        return pending.phases;
-      }
-      delete this._optimistic[index];
+    if (pending && JSON.stringify(reported) === pending.before && Date.now() - pending.at < OPTIMISTIC_MS) {
+      return pending.phases;
     }
     return Array.isArray(reported) ? reported : null;
   }
 
+  /** @returns {Translate} */
+  get #translate() {
+    return (key, vars) => this.#t(key, vars);
+  }
+
+  // ----- card
+
   /**
+   * The 24 hour bar of a day. The ticks sit on the background only, the phases are drawn over them as solid blocks
+   * like in the app.
    * @param {Phase[]} phases
-   * @returns {Phase[]}
    */
-  _normalize(phases) {
-    return phases.map((p) => ({
-      start: toTime(toMinutes(p.start) ?? 0),
-      stop: toTime(toMinutes(p.stop, true) ?? 0),
-      mode: Number(p.mode),
-    }));
+  #bar(phases) {
+    const dhw = this.#kind === "domestic_hot_water";
+    return html`<div class="bar">
+      <div class="default" style="background: ${this.#labelColor(this.#defaultLabel)}${dhw ? "; opacity: 0" : ""}"></div>
+      <div class="ticks"></div>
+      ${phases.map((phase) => {
+        const start = toMinutes(phase.start);
+        const stop = toMinutes(phase.stop, true);
+        if (start === null || stop === null || start >= stop) return nothing;
+        const left = (start / DAY_MINUTES) * 100;
+        const width = ((stop - start) / DAY_MINUTES) * 100;
+        return html`<div class="seg" style="left: ${left}%; width: ${width}%; background: ${this.#modeColor(phase.mode)}"></div>`;
+      })}
+    </div>`;
   }
 
-  // ----- bar
-
-  /**
-   * @param {Phase[] | null} phases
-   * @returns {any}
-   */
-  _bar(phases) {
-    const bar = h("div", { class: "bar" });
-    bar.append(h("div", { class: "default", style: `background: ${this._labelColor(this._defaultLabel)}` }));
-    if (this._kind === "domestic_hot_water") bar.firstChild.style.opacity = "0";
-    // Ticks sit on the background only, the phases are drawn over them as solid blocks like in the app.
-    bar.append(h("div", { class: "ticks" }));
-    for (const phase of phases ?? []) {
-      const start = toMinutes(phase.start);
-      const stop = toMinutes(phase.stop, true);
-      if (start === null || stop === null || start >= stop) continue;
-      bar.append(
-        h("div", {
-          class: "seg",
-          style: `left: ${(start / DAY_MINUTES) * 100}%; width: ${((stop - start) / DAY_MINUTES) * 100}%; background: ${this._modeColor(phase.mode)}`,
-        }),
-      );
-    }
-    return bar;
-  }
-
-  /** @returns {any} */
-  _axis() {
-    return h(
-      "div",
-      { class: "axis", "aria-hidden": "true" },
-      TICK_LABELS.map((label, i) => h("span", { style: `left: ${(i / 4) * 100}%`, text: label })),
-    );
+  #axis() {
+    return html`<div class="axis" aria-hidden="true">
+      ${TICK_LABELS.map((label, i) => html`<span style="left: ${(i / 4) * 100}%">${label}</span>`)}
+    </div>`;
   }
 
   /**
    * @param {Phase[] | null} phases
    * @returns {string}
    */
-  _summary(phases) {
-    if (!phases) return this._t("notAvailable");
-    if (phases.length === 0) return this._t("noPhases");
-    return phases
-      .map((p) => `${p.start}-${p.stop} ${this._modeName(p.mode)}`)
-      .join(", ");
+  #summary(phases) {
+    if (!phases) return this.#t("notAvailable");
+    if (phases.length === 0) return this.#t("noPhases");
+    return phases.map((p) => `${p.start}-${p.stop} ${this.#modeName(p.mode)}`).join(", ");
   }
 
-  // ----- rendering
-
-  /** Render again where the entity changed. */
-  _update() {
-    if (!this._config || !this._hass) return;
-    const stateObj = this._hass.states?.[this._config.entity];
-    if (!this._rendered) {
-      this._stateObj = stateObj;
-      this._renderSkeleton();
-      this._rendered = true;
-    } else if (stateObj === this._stateObj) {
-      return;
-    } else {
-      this._stateObj = stateObj;
-    }
-    this._renderData();
+  /**
+   * @param {number} index
+   * @param {number} today
+   */
+  #dayRow(index, today) {
+    const phases = this.#savedPhases(index);
+    const isToday = index === today;
+    const label = this.#t("editDay", { day: this.#dayName(index) });
+    return html`<div class="day">
+      <div class="row" role="group"
+        aria-label="${this.#dayName(index)}${isToday ? ` (${this.#t("today")})` : ""}: ${this.#summary(phases)}">
+        <div class="name ${isToday ? "today" : ""}">${this.#dayName(index, "short")}</div>
+        ${phases ? this.#bar(phases) : html`<div class="hint">${this.#t("notAvailable")}</div>`}
+        <button type="button" class="icon edit" data-day=${index} aria-label=${label} title=${label} ?disabled=${!phases}
+          @click=${() => this.#openDialog(index)}>${icon(CHEVRON_RIGHT_PATH)}</button>
+        <div class="times" aria-hidden="true">
+          ${(phases ?? []).map(
+            (p) => html`<span
+              ><span class="dot" style="background: ${this.#modeColor(p.mode)}"></span>${p.start}-${p.stop}</span
+            >`,
+          )}
+        </div>
+      </div>
+    </div>`;
   }
 
-  /** Build the static structure of the card and the dialog once. */
-  _renderSkeleton() {
-    const root = /** @type {ShadowRoot} */ (this.shadowRoot);
-    root.replaceChildren(
-      h("style", { text: STYLE }),
-      h(
-        "ha-card",
-        { class: "card" },
-        h("div", { class: "header" }, h("div", { class: "title" }), h("div", { class: "current" })),
-        h("div", { class: "message", role: "status", hidden: true }),
-        h("div", { class: "days" }),
-        h("div", { class: "legend" }),
-      ),
-      h(
-        "dialog",
-        { "aria-labelledby": "dialog-day" },
-        h(
-          "div",
-          { class: "dialog-header" },
-          h("div", { class: "dialog-title" }, h("h2", { id: "dialog-day" }), h("div")),
-          h(
-            "button",
-            { type: "button", class: "icon edit close", onclick: () => this._closeDialog() },
-            svgIcon(CLOSE_PATH),
-          ),
-        ),
-        h("div", { class: "dialog-body" }),
-        h("div", { class: "dialog-footer" }),
-      ),
-    );
-    const dialog = root.querySelector("dialog");
-    this._els = {
-      title: root.querySelector(".title"),
-      current: root.querySelector(".current"),
-      message: root.querySelector(".message"),
-      days: root.querySelector(".days"),
-      legend: root.querySelector(".legend"),
-      dialog,
-      dialogDay: dialog.querySelector(".dialog-title h2"),
-      dialogEntity: dialog.querySelector(".dialog-title div"),
-      dialogClose: dialog.querySelector("button.close"),
-      dialogBody: dialog.querySelector(".dialog-body"),
-      dialogFooter: dialog.querySelector(".dialog-footer"),
-    };
-    // Escape closes the dialog through its cancel event; keep it open while saving.
-    dialog.addEventListener("cancel", (event) => {
-      event.preventDefault();
-      this._closeDialog();
-    });
-    // A tap on the backdrop (outside the dialog's box) closes it as well.
-    dialog.addEventListener("click", (event) => {
-      if (event.target === dialog) this._closeDialog();
-    });
-    this._dayEls = [];
-    this._els.days.append(
-      h("div", { class: "axis-row" }, h("div"), this._axis(), h("div")),
-      ...DAY_KEYS.map((_, index) => {
-        const row = h("div", { class: "row" });
-        const edit = h(
-          "button",
-          { type: "button", class: "icon edit", onclick: () => this._openDialog(index) },
-          svgIcon(CHEVRON_RIGHT_PATH),
-        );
-        const wrapper = h("div", { class: "day" }, row);
-        this._dayEls.push({ wrapper, row, edit });
-        return wrapper;
-      }),
-    );
-  }
-
-  /** Fill the card from the entity: title, current level, day rows and legend. */
-  _renderData() {
-    const stateObj = this._stateObj;
-    const { title, current, message, days, legend } = this._els;
-    title.textContent = this._config.title || stateObj?.attributes?.friendly_name || this._config.entity;
-    current.replaceChildren();
-
-    const available = stateObj && stateObj.state !== "unavailable" && Array.isArray(this._attributes.modes);
-    message.hidden = Boolean(available);
-    days.hidden = !available;
-    legend.hidden = !available;
-    if (!stateObj) message.textContent = this._t("entityMissing", { entity: this._config.entity });
-    else if (!available) message.textContent = this._t("notAvailable");
-    if (!available) return;
-
-    if (stateObj.state && stateObj.state !== "unknown") {
-      current.append(
-        h("span", { class: "dot", style: `background: ${this._labelColor(stateObj.state)}` }),
-        `${this._t("now")}: `,
-        h("b", { text: this._modeText(stateObj.state) }),
-      );
-    }
-
-    const today = todayIndex(this._hass.config?.time_zone);
-    this._dayEls.forEach(({ row, edit }, index) => {
-      const phases = this._savedPhases(index);
-      row.setAttribute("role", "group");
-      row.setAttribute("aria-label", `${this._dayName(index)}${index === today ? ` (${this._t("today")})` : ""}: ${this._summary(phases)}`);
-      edit.disabled = !phases;
-      edit.setAttribute("aria-label", this._t("editDay", { day: this._dayName(index) }));
-      edit.title = this._t("editDay", { day: this._dayName(index) });
-      row.replaceChildren(
-        h("div", { class: `name${index === today ? " today" : ""}`, text: this._lookup("daysShort")[index] }),
-        phases ? this._bar(phases) : h("div", { class: "hint", text: this._t("notAvailable") }),
-        edit,
-        h(
-          "div",
-          { class: "times", "aria-hidden": "true" },
-          (phases ?? []).map((p) =>
-            h("span", {}, h("span", { class: "dot", style: `background: ${this._modeColor(p.mode)}` }), `${p.start}-${p.stop}`),
-          ),
-        ),
-      );
-    });
-
-    const legendLabels = [...this._modeLabels.values()];
-    const legendItems = legendLabels.map((label) =>
-      h("span", {}, h("span", { class: "dot", style: `background: ${this._labelColor(label)}` }), this._modeText(label)),
-    );
-    if (this._kind === "domestic_hot_water") {
-      legendItems.push(h("span", { text: this._t("defaultLevel", { level: this._modeText(this._defaultLabel) }) }));
-    }
-    legend.replaceChildren(...legendItems);
+  render() {
+    if (!this._config || !this.hass) return nothing;
+    const stateObj = this.#stateObj;
+    const available = Boolean(stateObj && stateObj.state !== "unavailable" && Array.isArray(this.#attributes.modes));
+    const today = todayIndex(this.hass.config?.time_zone);
+    const message = !stateObj
+      ? this.#t("entityMissing", { entity: this._config.entity })
+      : this.#t("notAvailable");
+    return html`<ha-card class="card">
+        <div class="header">
+          <div class="title">${this.#title}</div>
+          <div class="current">
+            ${available && stateObj?.state && stateObj.state !== "unknown"
+              ? html`<span class="dot" style="background: ${this.#labelColor(stateObj.state)}"></span>${this.#t("now")}:
+                  <b>${this.#modeText(stateObj.state)}</b>`
+              : nothing}
+          </div>
+        </div>
+        ${available
+          ? html`<div class="days">
+                <div class="axis-row"><div></div>${this.#axis()}<div></div></div>
+                ${DAY_KEYS.map((_, index) => this.#dayRow(index, today))}
+              </div>
+              <div class="legend">
+                ${[...this.#modeLabels.values()].map(
+                  (label) =>
+                    html`<span><span class="dot" style="background: ${this.#labelColor(label)}"></span>${this.#modeText(label)}</span>`,
+                )}
+                ${this.#kind === "domestic_hot_water"
+                  ? html`<span>${this.#t("defaultLevel", { level: this.#modeText(this.#defaultLabel) })}</span>`
+                  : nothing}
+              </div>`
+          : html`<div class="message" role="status">${message}</div>`}
+      </ha-card>
+      ${this.#renderDialog()}`;
   }
 
   // ----- editor
 
   /**
-   * Make Home Assistant's selectors (ha-selector, as used in HA's own forms) available for the time and mode fields. Dashboards usually have
-   * it already; otherwise the card helpers load it with a card editor. False when it can't be loaded, then the
-   * dialog falls back to the browser's time input.
+   * Make Home Assistant's selectors (ha-selector, as used in HA's own forms) available for the time and mode fields.
+   * Dashboards usually have it already; otherwise the card helpers load it with a card editor. False when it can't be
+   * loaded, then the dialog falls back to the browser's time input.
    * @returns {Promise<boolean>}
    */
-  async _ensureHaSelectors() {
+  async #ensureHaSelectors() {
     if (customElements.get("ha-selector")) return true;
     try {
       const load = (async () => {
@@ -793,76 +805,165 @@ class Open3eScheduleCard extends HTMLElement {
 
   /**
    * A labelled time field for "HH:MM" values: HA's time selector where available, else the browser's input.
+   * HA's selectors are controlled: the value is bound back, so the field shows what the draft holds.
    * @param {string} label
    * @param {string} value
+   * @param {boolean} invalid
    * @param {(value: string) => void} onValue
-   * @returns {{field: any, input: any}} the wrapper to insert and the input element (a custom element or an input)
    */
-  _timeField(label, value, onValue) {
+  #timeField(label, value, invalid, onValue) {
     if (this._useHaSelectors) {
-      // ha-selector is a Home Assistant element with hass/selector/label/value properties, not typed here
-      const input = /** @type {any} */ (document.createElement("ha-selector"));
-      input.hass = this._hass;
-      input.selector = { time: { no_second: true } };
-      input.label = label;
-      input.required = true;
-      input.value = `${value}:00`;
-      input.addEventListener("value-changed", (event) => {
-        // HA's selectors are controlled: hand the new value back so the field keeps showing it
-        input.value = event.detail?.value;
-        onValue(String(event.detail?.value ?? "").slice(0, 5));
-      });
-      return { field: h("div", { class: "field selector" }, input), input };
+      return html`<div class="field selector">
+        <ha-selector .hass=${this.hass} .selector=${TIME_SELECTOR} .label=${label} .required=${true}
+          .value=${`${value}:00`} aria-invalid=${String(invalid)}
+          @value-changed=${(/** @type {CustomEvent} */ event) =>
+            onValue(String(event.detail?.value ?? "").slice(0, 5))}
+        ></ha-selector>
+      </div>`;
     }
-    const input = h("input", {
-      type: "time",
-      step: "600",
-      required: true,
-      value,
-      onchange: (event) => onValue(event.target.value),
-      oninput: (event) => onValue(event.target.value),
-    });
-    return { field: h("label", { class: "field" }, label, input), input };
+    // While typing, a half-entered time reads as "": only a committed change may clear the draft
+    return html`<label class="field">${label}<input type="time" step="600" required .value=${value}
+      aria-invalid=${String(invalid)}
+      @change=${(/** @type {any} */ event) => onValue(event.target.value)}
+      @input=${(/** @type {any} */ event) => event.target.value && onValue(event.target.value)} /></label>`;
   }
 
   /**
    * The mode dropdown of a phase: HA's select selector where available, else the browser's select.
-   * @param {[number, string | null][]} modeOptions mode value and its label (null for a mode the integration doesn't list)
+   * @param {{value: string, label: string}[]} options
    * @param {number} current
    * @param {(value: number) => void} onValue
-   * @returns {any} the field element
    */
-  _modeField(modeOptions, current, onValue) {
-    const options = modeOptions.map(([value, label]) => ({
-      value: String(value),
-      label: label ? this._modeText(label) : this._t("modeNumber", { mode: value }),
-    }));
+  #modeField(options, current, onValue) {
     if (this._useHaSelectors) {
-      const input = /** @type {any} */ (document.createElement("ha-selector"));
-      input.hass = this._hass;
-      input.selector = { select: { options, mode: "dropdown" } };
-      input.label = this._t("modeLabel");
-      input.required = true;
-      input.value = String(current);
-      input.addEventListener("value-changed", (event) => {
-        input.value = event.detail?.value;
-        const value = Number(event.detail?.value);
-        if (Number.isInteger(value)) onValue(value);
-      });
-      return h("div", { class: "field mode selector" }, input);
+      const json = JSON.stringify(options);
+      if (this.#modeSelectorCache?.json !== json) {
+        this.#modeSelectorCache = { json, selector: { select: { options, mode: "dropdown" } } };
+      }
+      return html`<div class="field mode selector">
+        <ha-selector .hass=${this.hass} .selector=${this.#modeSelectorCache.selector} .label=${this.#t("modeLabel")}
+          .required=${true} .value=${String(current)}
+          @value-changed=${(/** @type {CustomEvent} */ event) => {
+            const value = Number(event.detail?.value);
+            if (Number.isInteger(value)) onValue(value);
+          }}
+        ></ha-selector>
+      </div>`;
     }
-    const select = h(
-      "select",
-      { onchange: (event) => onValue(Number(event.target.value)) },
-      options.map((option) =>
-        h("option", {
-          value: option.value,
-          text: option.label,
-          ...(option.value === String(current) ? { selected: true } : {}),
-        }),
-      ),
-    );
-    return h("label", { class: "field mode" }, this._t("modeLabel"), select);
+    return html`<label class="field mode">${this.#t("modeLabel")}
+      <select @change=${(/** @type {any} */ event) => onValue(Number(event.target.value))}>
+        ${options.map(
+          (option) => html`<option value=${option.value} ?selected=${option.value === String(current)}>${option.label}</option>`,
+        )}
+      </select></label>`;
+  }
+
+  /** The modes of the dropdown: the ones the integration offers, plus unknown ones the day already uses. */
+  #modeOptions() {
+    const options = [...this.#modeLabels.entries()];
+    const known = new Set(options.map(([value]) => value));
+    for (const phase of this._draft) {
+      if (!known.has(phase.mode)) {
+        known.add(phase.mode);
+        options.push([phase.mode, ""]);
+      }
+    }
+    return options.map(([value, label]) => ({
+      value: String(value),
+      label: label ? this.#modeText(label) : this.#t("modeNumber", { mode: value }),
+    }));
+  }
+
+  /**
+   * One line of the editor. Fields are updated in place by Lit, so a keystroke or a selection never loses the focus.
+   * @param {DraftPhase} phase
+   * @param {number} i
+   * @param {string} error
+   * @param {{value: string, label: string}[]} modeOptions
+   */
+  #phaseRow(phase, i, error, modeOptions) {
+    const invalid = Boolean(error);
+    return html`<div class="phase">
+      ${this.#timeField(this.#t("start"), phase.start, invalid, (value) => this.#onTime(phase.key, "start", value))}
+      <!-- A time field cannot hold 24:00: the end of the day is shown, and read back, as 00:00. -->
+      ${this.#timeField(this.#t("end"), phase.stop === "24:00" ? "00:00" : phase.stop, invalid, (value) =>
+        this.#onTime(phase.key, "stop", value),
+      )}
+      ${this.#modeField(modeOptions, phase.mode, (mode) => this.#patchPhase(phase.key, { mode }))}
+      <button type="button" class="icon" aria-label="${this.#t("deletePhase")} ${i + 1}" title=${this.#t("deletePhase")}
+        @click=${() => this.#deletePhase(phase.key)}>${icon(TRASH_PATH)}</button>
+      <div class="phase-error" role="alert" ?hidden=${!invalid}>${error}</div>
+    </div>`;
+  }
+
+  #renderDialog() {
+    const index = this._openDay;
+    return html`<dialog
+      aria-labelledby="dialog-day"
+      @cancel=${(/** @type {Event} */ event) => {
+        // Escape closes the dialog through its cancel event; keep it open while saving.
+        event.preventDefault();
+        this.#closeDialog();
+      }}
+      @click=${(/** @type {Event} */ event) => {
+        // A tap on the backdrop (outside the dialog's box) closes it as well.
+        if (event.target === event.currentTarget) this.#closeDialog();
+      }}
+    >
+      ${index === null ? nothing : this.#renderEditor(index)}
+    </dialog>`;
+  }
+
+  /** @param {number} index the open day */
+  #renderEditor(index) {
+    const result = validatePhases(this._draft, this.#maxPhases, this.#translate);
+    const modeOptions = this.#modeOptions();
+    const close = this.#t("close");
+    return html`<div class="dialog-header">
+        <div class="dialog-title">
+          <h2 id="dialog-day">${this.#dayName(index)}</h2>
+          <div>${this.#title}</div>
+        </div>
+        <button type="button" class="icon edit close" aria-label=${close} title=${close} ?disabled=${this._busy}
+          @click=${() => this.#closeDialog()}>${icon(CLOSE_PATH)}</button>
+      </div>
+      <div class="dialog-body">
+        <div class="editor">
+          <div class="preview">${this.#bar(this._draft)}${this.#axis()}</div>
+          <div class="phases">
+            ${this._draft.map((phase, i) => this.#phaseRow(phase, i, result.errors[i] ?? "", modeOptions))}
+          </div>
+          <div class="hint" ?hidden=${this._draft.length > 0}>
+            ${this.#t("noPhasesEditor", { level: this.#modeText(this.#defaultLabel) })}
+          </div>
+          <button type="button" ?disabled=${this._busy || this._draft.length >= this.#maxPhases}
+            @click=${() => this.#addPhase()}>+ ${this.#t("addPhase")}</button>
+          <div class="copy" role="group" aria-label=${this.#t("copyTo")}>
+            <span class="label">${this.#t("copyTo")}</span>
+            ${DAY_KEYS.map((_, other) =>
+              other === index
+                ? nothing
+                : html`<button type="button" class="chip" aria-pressed=${String(this._copyTo.has(other))}
+                    title=${this.#dayName(other)} ?disabled=${this._busy} @click=${() => this.#toggleCopy(other)}>
+                    ${this.#dayName(other, "short")}
+                  </button>`,
+            )}
+          </div>
+          <div class="error" role="alert" ?hidden=${!(this._saveError || result.general)}>
+            ${this._saveError || result.general}
+          </div>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <div class="actions">
+          <button type="button" ?disabled=${this._busy} @click=${() => this.#closeDialog()}>
+            ${this.#t("cancel")}
+          </button>
+          <button type="button" class="primary" ?disabled=${this._busy || !result.ok} @click=${() => this.#save()}>
+            ${this._busy ? this.#t("saving") : this.#t("save")}
+          </button>
+        </div>
+      </div>`;
   }
 
   /**
@@ -870,235 +971,112 @@ class Open3eScheduleCard extends HTMLElement {
    * @param {number} index
    * @returns {Promise<void>}
    */
-  async _openDialog(index) {
-    if (this._busy || this._openDay !== null) return;
-    const phases = this._savedPhases(index);
+  async #openDialog(index) {
+    if (this._busy || this._openDay !== null || this.#opening) return;
+    const phases = this.#savedPhases(index);
     if (!phases) return;
-    this._openDay = index;
-    this._useHaSelectors = await this._ensureHaSelectors();
-    this._draft = this._normalize(phases)
-      .sort((a, b) => toMinutes(a.start) - toMinutes(b.start))
-      .map((p) => ({ ...p, key: this._nextKey++ }));
+    this.#opening = true;
+    try {
+      this._useHaSelectors = await this.#ensureHaSelectors();
+    } finally {
+      this.#opening = false;
+    }
+    this._draft = normalizePhases(phases).sort(byStart).map((p) => ({ ...p, key: this.#nextKey++ }));
     this._copyTo = new Set();
     this._saveError = "";
-    const { dialog, dialogDay, dialogEntity, dialogClose } = this._els;
-    dialogDay.textContent = this._dayName(index);
-    dialogEntity.textContent = this._els.title.textContent;
-    dialogClose.setAttribute("aria-label", this._t("close"));
-    dialogClose.title = this._t("close");
-    this._renderEditor();
-    dialog.showModal();
-    this._els.dialogBody.scrollTop = 0;
+    this._openDay = index;
   }
 
   /** Close the dialog without saving (not while a save is running) and give the focus back to the day's button. */
-  _closeDialog() {
+  #closeDialog() {
     if (this._busy || this._openDay === null) return;
     const index = this._openDay;
-    this._els.dialog.close();
-    this._els.dialogBody.replaceChildren();
-    this._els.dialogFooter.replaceChildren();
     this._openDay = null;
-    this._editor = null;
-    this._dayEls[index].edit.focus();
-  }
+    this.#dialog?.close();
+    /** @type {HTMLElement | null} */ (this.renderRoot.querySelector(`button.edit[data-day="${index}"]`))?.focus();
 
-  /** (Re)build the editor of the open day from the draft; called when phases are added or removed only. */
-  _renderEditor() {
-    const index = this._openDay;
-    const modeOptions = [...this._modeLabels.entries()];
-    const known = new Set(modeOptions.map(([value]) => value));
-    for (const phase of this._draft) {
-      if (!known.has(phase.mode)) {
-        known.add(phase.mode);
-        modeOptions.push([phase.mode, null]);
-      }
-    }
-
-    const refs = { phaseErrors: [], inputs: [] };
-    const phaseEls = this._draft.map((phase, i) => {
-      const start = this._timeField(this._t("start"), phase.start, (value) => this._onTime(phase, "start", value));
-      // A time field cannot hold 24:00: the end of the day is shown, and read back, as 00:00.
-      const stop = this._timeField(this._t("end"), phase.stop === "24:00" ? "00:00" : phase.stop, (value) =>
-        this._onTime(phase, "stop", value),
-      );
-      const mode = this._modeField(modeOptions, phase.mode, (value) => this._onMode(phase, value));
-      const error = h("div", { class: "phase-error", role: "alert", hidden: true });
-      refs.inputs.push([start.input, stop.input]);
-      refs.phaseErrors.push(error);
-      return h(
-        "div",
-        { class: "phase" },
-        start.field,
-        stop.field,
-        mode,
-        h(
-          "button",
-          {
-            type: "button",
-            class: "icon",
-            "aria-label": `${this._t("deletePhase")} ${i + 1}`,
-            title: this._t("deletePhase"),
-            onclick: () => this._deletePhase(phase),
-          },
-          svgIcon(TRASH_PATH),
-        ),
-        error,
-      );
-    });
-
-    refs.preview = h("div", { class: "preview" });
-    refs.empty = h("div", { class: "hint", hidden: this._draft.length > 0 });
-    refs.empty.textContent = this._t("noPhasesEditor", { level: this._modeText(this._defaultLabel) });
-    refs.add = h("button", { type: "button", onclick: () => this._addPhase() }, `+ ${this._t("addPhase")}`);
-    refs.error = h("div", { class: "error", role: "alert" });
-    refs.save = h("button", { type: "button", class: "primary", onclick: () => this._save() }, this._t("save"));
-    refs.cancel = h("button", { type: "button", onclick: () => this._closeDialog() }, this._t("cancel"));
-    refs.chips = DAY_KEYS.map((_, other) =>
-      other === index
-        ? null
-        : h("button", {
-            type: "button",
-            class: "chip",
-            "aria-pressed": String(this._copyTo.has(other)),
-            text: this._lookup("daysShort")[other],
-            title: this._dayName(other),
-            onclick: (event) => {
-              if (this._copyTo.has(other)) this._copyTo.delete(other);
-              else this._copyTo.add(other);
-              event.currentTarget.setAttribute("aria-pressed", String(this._copyTo.has(other)));
-            },
-          }),
-    );
-
-    this._els.dialogBody.replaceChildren(
-      h(
-        "div",
-        { class: "editor" },
-        refs.preview,
-        h("div", { class: "phases" }, phaseEls),
-        refs.empty,
-        refs.add,
-        h("div", { class: "copy", role: "group", "aria-label": this._t("copyTo") }, h("span", { class: "label", text: this._t("copyTo") }), refs.chips),
-        refs.error,
-      ),
-    );
-    this._els.dialogFooter.replaceChildren(h("div", { class: "actions" }, refs.cancel, refs.save));
-    this._editor = refs;
-    this._refreshEditor();
-  }
-
-  /** Update the parts of the editor that depend on the draft without touching the inputs (keeps focus). */
-  _refreshEditor() {
-    const refs = this._editor;
-    if (!refs) return;
-    const result = validatePhases(this._draft, this._maxPhases, (key, vars) => this._t(key, vars));
-    refs.preview.replaceChildren(this._bar(this._draft), this._axis());
-    refs.phaseErrors.forEach((el, i) => {
-      const message = result.errors[i] ?? "";
-      el.textContent = message;
-      el.hidden = !message;
-      refs.inputs[i].forEach((input) => input.setAttribute("aria-invalid", String(Boolean(message))));
-    });
-    refs.empty.hidden = this._draft.length > 0;
-    refs.add.disabled = this._busy || this._draft.length >= this._maxPhases;
-    refs.save.disabled = this._busy || !result.ok;
-    refs.save.textContent = this._busy ? this._t("saving") : this._t("save");
-    refs.cancel.disabled = this._busy;
-    this._els.dialogClose.disabled = this._busy;
-    refs.chips.forEach((chip) => chip && (chip.disabled = this._busy));
-    refs.error.textContent = this._saveError || result.general;
   }
 
   /**
-   * @param {DraftPhase} phase
+   * @param {number} key
+   * @param {Partial<Phase>} patch
+   */
+  #patchPhase(key, patch) {
+    this._draft = this._draft.map((p) => (p.key === key ? { ...p, ...patch } : p));
+    this._saveError = "";
+  }
+
+  /**
+   * @param {number} key
    * @param {"start" | "stop"} field
    * @param {string} value HH:MM
    */
-  _onTime(phase, field, value) {
+  #onTime(key, field, value) {
     // 00:00 as an end means the end of the day
-    phase[field] = field === "stop" && value === "00:00" ? "24:00" : value;
+    this.#patchPhase(key, { [field]: field === "stop" && value === "00:00" ? "24:00" : value });
+  }
+
+  /** @param {number} key */
+  #deletePhase(key) {
+    this._draft = this._draft.filter((p) => p.key !== key);
     this._saveError = "";
-    this._refreshEditor();
   }
 
-  /**
-   * @param {DraftPhase} phase
-   * @param {number} value
-   */
-  _onMode(phase, value) {
-    phase.mode = value;
-    this._refreshEditor();
+  /** @param {number} day */
+  #toggleCopy(day) {
+    const next = new Set(this._copyTo);
+    if (!next.delete(day)) next.add(day);
+    this._copyTo = next;
   }
 
-  /** @param {DraftPhase} phase */
-  _deletePhase(phase) {
-    this._draft = this._draft.filter((p) => p !== phase);
-    this._saveError = "";
-    this._renderEditor();
-  }
-
-  _addPhase() {
+  #addPhase() {
     const slot = findFreeSlot(this._draft);
     if (!slot) {
-      this._saveError = this._t("errors.noSlot");
-      this._refreshEditor();
+      this._saveError = this.#t("errors.noSlot");
       return;
     }
-    const modes = [...this._modeLabels.entries()];
+    const modes = [...this.#modeLabels.entries()];
     const preferred = modes.find(([, label]) => label === "normal") ?? modes[0];
-    this._draft.push({
-      start: toTime(slot[0]),
-      stop: toTime(slot[1]),
-      mode: preferred ? preferred[0] : 3,
-      key: this._nextKey++,
-    });
-    this._draft.sort((a, b) => (toMinutes(a.start) ?? 0) - (toMinutes(b.start) ?? 0));
+    this._draft = [
+      ...this._draft,
+      { start: toTime(slot[0]), stop: toTime(slot[1]), mode: preferred ? preferred[0] : 3, key: this.#nextKey++ },
+    ].sort(byStart);
     this._saveError = "";
-    this._renderEditor();
   }
 
   /**
    * Save the draft for the open day and the days to copy to, one service call per day in sequence.
    * @returns {Promise<void>}
    */
-  async _save() {
-    if (this._busy || this._openDay === null) return;
+  async #save() {
+    if (this._busy || this._openDay === null || !this.hass || !this._config) return;
     const index = this._openDay;
-    const result = validatePhases(this._draft, this._maxPhases, (key, vars) => this._t(key, vars));
+    const result = validatePhases(this._draft, this.#maxPhases, this.#translate);
     if (!result.ok) return;
 
-    const phases = this._normalize(this._draft).sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+    const phases = normalizePhases(this._draft).sort(byStart);
     const targets = [index, ...[...this._copyTo].sort((a, b) => a - b)];
     this._busy = true;
     this._saveError = "";
-    this._refreshEditor();
 
     for (const target of targets) {
       try {
-        const before = JSON.stringify(this._attributes[DAY_KEYS[target]]);
-        await this._hass.callService(
-          "open3e",
-          "set_schedule",
-          { day: DAY_KEYS[target], phases },
-          { entity_id: this._config.entity },
-        );
-        this._optimistic[target] = { phases, before, at: Date.now() };
+        const before = JSON.stringify(this.#attributes[DAY_KEYS[target]]);
+        const data = { day: DAY_KEYS[target], phases };
+        await this.hass.callService("open3e", "set_schedule", data, { entity_id: this._config.entity });
+        this._optimistic = { ...this._optimistic, [target]: { phases, before, at: Date.now() } };
       } catch (error) {
         this._busy = false;
-        this._saveError = this._t("errors.save", {
-          day: this._dayName(target),
-          message: error?.message ?? String(error),
+        this._saveError = this.#t("errors.save", {
+          day: this.#dayName(target),
+          message: /** @type {any} */ (error)?.message ?? String(error),
         });
-        this._renderData();
-        this._refreshEditor();
         return;
       }
     }
 
     this._busy = false;
-    this._closeDialog();
-    this._renderData();
+    this.#closeDialog();
   }
 }
 
@@ -1106,9 +1084,7 @@ class Open3eScheduleCard extends HTMLElement {
 // its scoped registry, and a card defined before that swap is lost. So wait until the frontend's root element exists
 // and define the card in the registry that is current then.
 customElements.whenDefined("home-assistant").then(() => {
-  if (!window.customElements.get(CARD_TYPE)) {
-    window.customElements.define(CARD_TYPE, Open3eScheduleCard);
-  }
+  if (!window.customElements.get(CARD_TYPE)) window.customElements.define(CARD_TYPE, Open3eScheduleCard);
 });
 
 // The list of cards for the dashboard's card picker; Home Assistant reads it from window

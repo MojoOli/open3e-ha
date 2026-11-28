@@ -48,8 +48,9 @@ PLATFORMS: list[Platform] = [
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-FRONTEND_URL = f"/{DOMAIN}_static/open3e-schedule-card.js"
-FRONTEND_FILE = Path(__file__).parent / "frontend" / "open3e-schedule-card.js"
+FRONTEND_PATH = f"/{DOMAIN}_static"
+FRONTEND_DIR = Path(__file__).parent / "frontend"
+FRONTEND_URL = f"{FRONTEND_PATH}/open3e-schedule-card.js"
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -59,7 +60,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """
     integration = await async_get_integration(hass, DOMAIN)
     await hass.http.async_register_static_paths(
-        [StaticPathConfig(FRONTEND_URL, str(FRONTEND_FILE), cache_headers=False)]
+        [StaticPathConfig(FRONTEND_PATH, str(FRONTEND_DIR), cache_headers=False)]
     )
     # The version in the URL makes browsers fetch a new card after an update.
     await _async_register_card(hass, f"{FRONTEND_URL}?v={integration.version}")
