@@ -8,15 +8,21 @@ https://github.com/MojoOli/open3e-ha
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 from typing import TYPE_CHECKING
 
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import callback
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.device_registry import DeviceEntry
+from homeassistant.loader import async_get_integration
 from homeassistant.util import slugify
 
 if TYPE_CHECKING:
     from homeassistant.core import Event, HomeAssistant
+    from homeassistant.helpers.typing import ConfigType
 
 from .api import Open3eMqttClient
 from .const import MQTT_CMD_KEY, MQTT_TOPIC_KEY, DOMAIN
@@ -37,6 +43,26 @@ PLATFORMS: list[Platform] = [
     Platform.WATER_HEATER,
     Platform.FAN
 ]
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+FRONTEND_URL = f"/{DOMAIN}_static/open3e-schedule-card.js"
+FRONTEND_FILE = Path(__file__).parent / "frontend" / "open3e-schedule-card.js"
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Serve the schedule card and load it in every dashboard.
+
+    Runs once per Home Assistant start, not on a reload of the config entry, so the card is registered only once.
+    """
+    integration = await async_get_integration(hass, DOMAIN)
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(FRONTEND_URL, str(FRONTEND_FILE), cache_headers=False)]
+    )
+    # The version in the URL makes browsers fetch a new card after an update.
+    add_extra_js_url(hass, f"{FRONTEND_URL}?v={integration.version}")
+
+    return True
 
 
 async def async_setup_entry(
