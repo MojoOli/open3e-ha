@@ -95,6 +95,7 @@ BINARY_SENSORS: tuple[Open3eBinarySensorEntityDescription, ...] = (
         icon="mdi:bacteria-outline",
         key="legionella_protection_activation",
         translation_key="legionella_protection_activation",
+        entity_registry_enabled_default=False,
         data_transform=BinarySensorDataTransform.MODE,
         required_device=Open3eDevices.Vitodens
     ),
@@ -124,6 +125,7 @@ BINARY_SENSORS: tuple[Open3eBinarySensorEntityDescription, ...] = (
         icon="mdi:weather-sunny",
         key="mixer_one_circuit_summer_saving",
         translation_key="mixer_one_circuit_summer_saving",
+        entity_registry_enabled_default=False,
         data_transform=lambda data: int(json_loads(data)["State"]) > 0,
         required_capabilities=[Capability.Circuit1],
         required_device=Open3eDevices.Vitodens
