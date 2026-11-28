@@ -7,6 +7,7 @@ import logging
 import time
 from dataclasses import dataclass
 from datetime import time as time_of_day, timedelta
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import callback
@@ -613,6 +614,21 @@ class Open3eDataUpdateCoordinator(DataUpdateCoordinator):
 
         self.async_refresh_feature(device, [feature_id])
         
+    async def async_set_schedule(
+            self,
+            feature_id: int,
+            payload: dict[str, Any],
+            device: Open3eDataDevice
+    ):
+        await self.__client.async_set_schedule(
+            hass=self.hass,
+            feature_id=feature_id,
+            payload=payload,
+            device_id=device.id
+        )
+
+        self.async_refresh_feature(device, [feature_id])
+
     async def async_set_backup_box_discharge_limit_percentage(
             self,
             feature_id: int,

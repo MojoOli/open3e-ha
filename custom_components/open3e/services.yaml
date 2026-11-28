@@ -1,0 +1,24 @@
+set_schedule:
+  target:
+    entity:
+      integration: open3e
+      domain: sensor
+  fields:
+    day:
+      required: true
+      selector:
+        select:
+          translation_key: weekday
+          options:
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+            - sunday
+    phases:
+      required: true
+      example: '[{"start": "05:30", "stop": "09:00", "mode": 3}, {"start": "17:00", "stop": "21:30", "mode": 3}]'
+      selector:
+        object:

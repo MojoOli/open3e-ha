@@ -21,6 +21,30 @@
     },
     "unavailable": {
       "message": "Der Open3e Server ist nicht verfügbar."
+    },
+    "schedule_unsupported_entity": {
+      "message": "{entity_id} ist kein Zeitprogramm."
+    },
+    "schedule_day_unknown": {
+      "message": "Das Zeitprogramm für {day} wurde noch nicht vom Open3e-Server empfangen, bitte gleich noch einmal versuchen."
+    },
+    "schedule_too_many_phases": {
+      "message": "Ein Tag kann höchstens {max_phases} Phasen haben."
+    },
+    "schedule_invalid_phase": {
+      "message": "Jede Phase benötigt einen Start, ein Ende und einen Modus."
+    },
+    "schedule_invalid_time": {
+      "message": "\"{value}\" ist keine gültige Uhrzeit, bitte HH:MM verwenden."
+    },
+    "schedule_invalid_range": {
+      "message": "Eine Phase muss nach ihrem Start enden ({start} bis {stop})."
+    },
+    "schedule_overlap": {
+      "message": "Die Phase ab {start} überschneidet sich mit der vorherigen Phase, die um {stop} endet."
+    },
+    "schedule_invalid_mode": {
+      "message": "\"{value}\" ist kein gültiger Modus, bitte eine Zahl von 0 bis 255 verwenden."
     }
   },
   "entity": {
@@ -943,6 +967,72 @@
       },
       "legionella_protection_temperature_setpoint": {
         "name": "Hygienefunktion Zieltemperatur"
+      },
+      "domestic_hot_water_schedule": {
+        "name": "Warmwasser Zeitprogramm",
+        "state": {
+          "reduced": "Reduziert",
+          "normal": "Normal",
+          "comfort": "Komfort",
+          "off": "Aus",
+          "on": "Ein",
+          "other": "Sonstige"
+        }
+      },
+      "domestic_hot_water_circulation_schedule": {
+        "name": "Warmwasser Zirkulation Zeitprogramm",
+        "state": {
+          "reduced": "Reduziert",
+          "normal": "Normal",
+          "comfort": "Komfort",
+          "off": "Aus",
+          "on": "Ein",
+          "other": "Sonstige"
+        }
+      },
+      "circuit_1_schedule": {
+        "name": "Heizkreis 1 Zeitprogramm",
+        "state": {
+          "reduced": "Reduziert",
+          "normal": "Normal",
+          "comfort": "Komfort",
+          "off": "Aus",
+          "on": "Ein",
+          "other": "Sonstige"
+        }
+      },
+      "circuit_2_schedule": {
+        "name": "Heizkreis 2 Zeitprogramm",
+        "state": {
+          "reduced": "Reduziert",
+          "normal": "Normal",
+          "comfort": "Komfort",
+          "off": "Aus",
+          "on": "Ein",
+          "other": "Sonstige"
+        }
+      },
+      "circuit_3_schedule": {
+        "name": "Heizkreis 3 Zeitprogramm",
+        "state": {
+          "reduced": "Reduziert",
+          "normal": "Normal",
+          "comfort": "Komfort",
+          "off": "Aus",
+          "on": "Ein",
+          "other": "Sonstige"
+        }
+      },
+      "circuit_4_schedule": {
+        "name": "Heizkreis 4 Zeitprogramm",
+        "state": {
+          "reduced": "Reduziert",
+          "normal": "Normal",
+          "comfort": "Komfort",
+          "off": "Aus",
+          "on": "Ein",
+          "other": "Sonstige"
+        }
       }
     },
     "binary_sensor": {
@@ -1460,6 +1550,35 @@
     "time": {
       "legionella_protection_start": {
         "name": "Hygienefunktion Start"
+      }
+    }
+  },
+  "services": {
+    "set_schedule": {
+      "name": "Zeitprogramm setzen",
+      "description": "Ersetzt die Phasen eines Wochentags eines Zeitprogramms. Zeiten außerhalb aller Phasen verwenden die Standardstufe des Zeitprogramms.",
+      "fields": {
+        "day": {
+          "name": "Tag",
+          "description": "Der zu ändernde Wochentag."
+        },
+        "phases": {
+          "name": "Phasen",
+          "description": "Die Phasen des Tages (höchstens 8, nicht überlappend), jeweils mit Start und Ende als HH:MM (Ende darf 24:00 sein) und dem Modus als Zahl."
+        }
+      }
+    }
+  },
+  "selector": {
+    "weekday": {
+      "options": {
+        "monday": "Montag",
+        "tuesday": "Dienstag",
+        "wednesday": "Mittwoch",
+        "thursday": "Donnerstag",
+        "friday": "Freitag",
+        "saturday": "Samstag",
+        "sunday": "Sonntag"
       }
     }
   }

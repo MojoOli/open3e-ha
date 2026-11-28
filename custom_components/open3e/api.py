@@ -775,6 +775,27 @@ class Open3eMqttClient:
         except Exception as exception:
             raise Open3eError(exception)
         
+    async def async_set_schedule(
+            self,
+            hass: HomeAssistant,
+            feature_id: int,
+            payload: dict[str, Any],
+            device_id: int
+    ):
+        """Write the phases of one weekday, the whole DID is replaced."""
+        try:
+            _LOGGER.debug(f"Setting schedule of feature ID {feature_id}")
+            await self.__async_publish_command(
+                hass=hass,
+                payload=self.__write_json_payload(
+                    feature_id=feature_id,
+                    data=payload,
+                    device_id=device_id
+                )
+            )
+        except Exception as exception:
+            raise Open3eError(exception)
+
     async def async_set_backup_box_discharge_limit_percentage(
             self,
             hass: HomeAssistant,
