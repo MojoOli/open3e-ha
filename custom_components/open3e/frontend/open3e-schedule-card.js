@@ -177,6 +177,7 @@ const STYLE = `
   .field { display: grid; gap: 2px; font-size: 12px; color: var(--secondary-text-color); flex: 1 1 110px;
     min-width: 0; }
   .field.mode { flex: 2 1 150px; }
+  .field.selector { color: var(--primary-text-color); }
   input, select { font: inherit; font-size: 16px; min-height: 44px; width: 100%; padding: 0 8px;
     color: var(--primary-text-color); background: var(--card-background-color, #fff);
     border: 1px solid var(--divider-color); border-radius: 8px; }
@@ -624,11 +625,94 @@ class Open3eScheduleCard extends HTMLElement {
 
   // ----- editor
 
-  _openDialog(index) {
-    if (this._busy) return;
+  /**
+   * Make Home Assistant's selectors (ha-selector, as used in HA's own forms) available for the time and mode fields. Dashboards usually have
+   * it already; otherwise the card helpers load it with a card editor. False when it can't be loaded, then the
+   * dialog falls back to the browser's time input.
+   */
+  async _ensureHaSelectors() {
+    if (customElements.get("ha-selector")) return true;
+    try {
+      const load = (async () => {
+        const helpers = await window.loadCardHelpers?.();
+        const card = await helpers?.createCardElement({ type: "entities", entities: [] });
+        await card?.constructor?.getConfigElement?.();
+        await customElements.whenDefined("ha-selector");
+      })();
+      await Promise.race([load, new Promise((resolve) => setTimeout(resolve, 3000))]);
+    } catch (error) {
+      // Fall back to the browser's time input
+    }
+    return Boolean(customElements.get("ha-selector"));
+  }
+
+  /** A labelled time field for "HH:MM" values: HA's time selector where available, else the browser's input. */
+  _timeField(label, value, onValue) {
+    if (this._useHaSelectors) {
+      const input = document.createElement("ha-selector");
+      input.hass = this._hass;
+      input.selector = { time: { no_second: true } };
+      input.label = label;
+      input.required = true;
+      input.value = `${value}:00`;
+      input.addEventListener("value-changed", (event) => {
+        // HA's selectors are controlled: hand the new value back so the field keeps showing it
+        input.value = event.detail?.value;
+        onValue(String(event.detail?.value ?? "").slice(0, 5));
+      });
+      return { field: h("div", { class: "field selector" }, input), input };
+    }
+    const input = h("input", {
+      type: "time",
+      step: "600",
+      required: true,
+      value,
+      onchange: (event) => onValue(event.target.value),
+      oninput: (event) => onValue(event.target.value),
+    });
+    return { field: h("label", { class: "field" }, label, input), input };
+  }
+
+  /** The mode dropdown of a phase: HA's select selector where available, else the browser's select. */
+  _modeField(modeOptions, current, onValue) {
+    const options = modeOptions.map(([value, label]) => ({
+      value: String(value),
+      label: label ? this._modeText(label) : this._t("modeNumber", { mode: value }),
+    }));
+    if (this._useHaSelectors) {
+      const input = document.createElement("ha-selector");
+      input.hass = this._hass;
+      input.selector = { select: { options, mode: "dropdown" } };
+      input.label = this._t("modeLabel");
+      input.required = true;
+      input.value = String(current);
+      input.addEventListener("value-changed", (event) => {
+        input.value = event.detail?.value;
+        const value = Number(event.detail?.value);
+        if (Number.isInteger(value)) onValue(value);
+      });
+      return h("div", { class: "field mode selector" }, input);
+    }
+    const select = h(
+      "select",
+      { onchange: (event) => onValue(Number(event.target.value)) },
+      options.map((option) =>
+        h("option", {
+          value: option.value,
+          text: option.label,
+          ...(option.value === String(current) ? { selected: true } : {}),
+        }),
+      ),
+    );
+    return h("label", { class: "field mode" }, this._t("modeLabel"), select);
+  }
+
+  async _openDialog(index) {
+    if (this._busy || this._openDay !== null) return;
     const phases = this._savedPhases(index);
     if (!phases) return;
     this._openDay = index;
+    this._useHaSelectors = await this._ensureHaSelectors();
     this._draft = this._normalize(phases)
       .sort((a, b) => toMinutes(a.start) - toMinutes(b.start))
       .map((p) => ({ ...p, key: this._nextKey++ }));
@@ -670,43 +754,21 @@ class Open3eScheduleCard extends HTMLElement {
 
     const refs = { phaseErrors: [], inputs: [] };
     const phaseEls = this._draft.map((phase, i) => {
-      const startInput = h("input", {
-        type: "time",
-        step: "600",
-        required: true,
-        value: phase.start,
-        onchange: (event) => this._onTime(phase, "start", event.target.value),
-        oninput: (event) => this._onTime(phase, "start", event.target.value),
-      });
-      const stopInput = h("input", {
-        type: "time",
-        step: "600",
-        required: true,
-        // A time input cannot hold 24:00: the end of the day is shown, and read back, as 00:00.
-        value: phase.stop === "24:00" ? "00:00" : phase.stop,
-        onchange: (event) => this._onTime(phase, "stop", event.target.value),
-        oninput: (event) => this._onTime(phase, "stop", event.target.value),
-      });
-      const select = h(
-        "select",
-        { onchange: (event) => this._onMode(phase, Number(event.target.value)) },
-        modeOptions.map(([value, label]) =>
-          h("option", {
-            value: String(value),
-            text: label ? this._modeText(label) : this._t("modeNumber", { mode: value }),
-            ...(value === phase.mode ? { selected: true } : {}),
-          }),
-        ),
+      const start = this._timeField(this._t("start"), phase.start, (value) => this._onTime(phase, "start", value));
+      // A time field cannot hold 24:00: the end of the day is shown, and read back, as 00:00.
+      const stop = this._timeField(this._t("end"), phase.stop === "24:00" ? "00:00" : phase.stop, (value) =>
+        this._onTime(phase, "stop", value),
       );
+      const mode = this._modeField(modeOptions, phase.mode, (value) => this._onMode(phase, value));
       const error = h("div", { class: "phase-error", role: "alert", hidden: true });
-      refs.inputs.push([startInput, stopInput]);
+      refs.inputs.push([start.input, stop.input]);
       refs.phaseErrors.push(error);
       return h(
         "div",
         { class: "phase" },
-        h("label", { class: "field" }, this._t("start"), startInput),
-        h("label", { class: "field" }, this._t("end"), stopInput),
-        h("label", { class: "field mode" }, this._t("modeLabel"), select),
+        start.field,
+        stop.field,
+        mode,
         h(
           "button",
           {
