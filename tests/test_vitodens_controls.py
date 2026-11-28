@@ -8,11 +8,14 @@ from __future__ import annotations
 
 import json
 import unittest
+from datetime import time
 from unittest.mock import AsyncMock, patch
 
 from homeassistant.components.climate import HVACAction, HVACMode
 from homeassistant.components.water_heater import STATE_GAS
+from homeassistant.const import EntityCategory, Platform
 
+from custom_components.open3e import PLATFORMS
 from custom_components.open3e.api import Open3eMqttClient
 from custom_components.open3e.definitions.climate import CLIMATE
 from custom_components.open3e.definitions.devices import Open3eDevices
@@ -27,9 +30,11 @@ from custom_components.open3e.definitions.subfeatures.sensor_status import get_a
 from custom_components.open3e.definitions.subfeatures.hvac_mode import HvacMode
 from custom_components.open3e.definitions.subfeatures.legionella_protection import (
     LegionellaProtectionWeekday,
+    get_legionella_protection_start,
     get_legionella_protection_target_temperature,
     get_legionella_protection_time,
     get_legionella_protection_weekday,
+    is_legionella_protection_active,
 )
 from custom_components.open3e.definitions.subfeatures.program import Program
 from custom_components.open3e.definitions.subfeatures.water_heater_state import (
@@ -37,6 +42,9 @@ from custom_components.open3e.definitions.subfeatures.water_heater_state import 
     is_vitocal_domestic_hot_water_on,
     is_vitodens_domestic_hot_water_on,
 )
+from custom_components.open3e.definitions.select import SELECTS
+from custom_components.open3e.definitions.switches import SWITCHES
+from custom_components.open3e.definitions.time import TIMES
 from custom_components.open3e.definitions.water_heater import WATER_HEATER
 
 
@@ -168,6 +176,26 @@ class LegionellaProtectionTest(unittest.TestCase):
         self.assertIsNone(get_legionella_protection_weekday('"x"'))
         self.assertIsNone(get_legionella_protection_weekday(None))
 
+    def test_activation(self) -> None:
+        self.assertTrue(is_legionella_protection_active('{"Mode": 1, "State": 0}'))
+        self.assertFalse(is_legionella_protection_active('{"Mode": 0, "State": 1}'))
+        self.assertTrue(is_legionella_protection_active({"Mode": 1}))
+        for data in ('{"State": 1}', "not json", "1", None):
+            with self.subTest(data=data):
+                self.assertIsNone(is_legionella_protection_active(data))
+
+    def test_start(self) -> None:
+        self.assertEqual(get_legionella_protection_start('"00:40"'), time(0, 40))
+        self.assertEqual(get_legionella_protection_start('"15:00:00"'), time(15, 0))
+        for data in ('"nonsense"', "12", "not json", None):
+            with self.subTest(data=data):
+                self.assertIsNone(get_legionella_protection_start(data))
+
+    def test_weekday_options(self) -> None:
+        expected = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+        self.assertEqual([get_legionella_protection_weekday(str(n)) for n in range(7)], expected)
+        self.assertEqual([w.value for w in LegionellaProtectionWeekday], expected)
+
 
 class VitodensDescriptionsTest(unittest.TestCase):
     def test_climate_circuits(self) -> None:
@@ -197,6 +225,35 @@ class VitodensDescriptionsTest(unittest.TestCase):
             [mode.to_ha_preset_mode() for mode in vitodens[0].operation_modes], [STATE_GAS, "off"]
         )
         self.assertEqual(DmwMode.from_ha_preset_mode(STATE_GAS), DmwMode.Gas)
+
+    def test_hygiene_program_controls(self) -> None:
+        controls = {
+            "legionella_protection_switch": SWITCHES,
+            "legionella_protection_start": TIMES,
+            "legionella_protection_start_weekday": SELECTS,
+        }
+        for key, descriptions in controls.items():
+            with self.subTest(key=key):
+                matching = [d for d in descriptions if d.key == key]
+                self.assertEqual(len(matching), 1)
+                description = matching[0]
+                self.assertEqual(description.translation_key, key)
+                self.assertEqual(description.required_device, Open3eDevices.Vitodens)
+                self.assertFalse(description.entity_registry_enabled_default)
+                self.assertEqual(description.entity_category, EntityCategory.CONFIG)
+
+    def test_time_platform_is_set_up(self) -> None:
+        self.assertIn(Platform.TIME, PLATFORMS)
+
+    def test_translations(self) -> None:
+        for language in ("en", "de"):
+            with open(f"custom_components/open3e/translations/{language}.json", encoding="utf-8") as file:
+                entity = json.load(file)["entity"]
+            self.assertIn("name", entity["switch"]["legionella_protection_switch"])
+            self.assertIn("name", entity["time"]["legionella_protection_start"])
+            select = entity["select"]["legionella_protection_start_weekday"]
+            self.assertIn("name", select)
+            self.assertEqual(set(select["state"]), {w.value for w in LegionellaProtectionWeekday})
 
 
 class WritePayloadTest(unittest.IsolatedAsyncioTestCase):
@@ -252,6 +309,24 @@ class WritePayloadTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(payloads[1]["mode"], "write")
         self.assertEqual(payloads[1]["data"], [[3029, "2"]])
 
+    async def test_hygiene_program_switch_writes_only_the_mode(self) -> None:
+        on = await self._payload(lambda c: c.async_set_legionella_protection(None, 873, True, 0x680))
+        self.assertEqual(on, {"mode": "write", "addr": 0x680, "data": [["873.Mode", "1"]]})
+        off = await self._payload(lambda c: c.async_set_legionella_protection(None, 873, False, 0x680))
+        self.assertEqual(off["data"], [["873.Mode", "0"]])
+
+    async def test_hygiene_program_start_writes_hh_mm_string(self) -> None:
+        payload = await self._payload(
+            lambda c: c.async_set_legionella_protection_start(None, 875, time(0, 40, 30), 0x680))
+        self.assertEqual(payload, {"mode": "write", "addr": 0x680, "data": [[875, '"00:40"']]})
+
+    async def test_hygiene_program_weekday_writes_int(self) -> None:
+        monday = await self._payload(lambda c: c.async_set_legionella_protection_weekday(
+            None, 876, LegionellaProtectionWeekday.Monday, 0x680))
+        self.assertEqual(monday, {"mode": "write", "addr": 0x680, "data": [[876, "0"]]})
+        sunday = await self._payload(lambda c: c.async_set_legionella_protection_weekday(
+            None, 876, LegionellaProtectionWeekday.Sunday, 0x680))
+        self.assertEqual(sunday["data"], [[876, "6"]])
 
 
 if __name__ == "__main__":
