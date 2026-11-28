@@ -344,7 +344,7 @@
         "name": "Warm water output today"
       },
       "flow_circuit_1_supply_temp_setpoint": {
-        "name": "Flow circuit 1 supply temperature setpoint"
+        "name": "{flow_circuit} supply temperature setpoint"
       },
       "flow_circuit_2_supply_temp_setpoint": {
         "name": "Flow circuit 2 supply temperature setpoint"
@@ -486,7 +486,7 @@
         "name": "Bypass flap available count"
       },
       "circuit_1_program": {
-        "name": "Circuit 1 program",
+        "name": "{circuit} program",
         "state": {
           "off_mode": "Off",
           "reduced": "Reduced",
@@ -500,7 +500,7 @@
         }
       },
       "circuit_2_program": {
-        "name": "Circuit 2 program",
+        "name": "{circuit} program",
         "state": {
           "off_mode": "Off",
           "reduced": "Reduced",
@@ -514,7 +514,7 @@
         }
       },
       "circuit_3_program": {
-        "name": "Circuit 3 program",
+        "name": "{circuit} program",
         "state": {
           "off_mode": "Off",
           "reduced": "Reduced",
@@ -528,7 +528,7 @@
         }
       },
       "circuit_4_program": {
-        "name": "Circuit 4 program",
+        "name": "{circuit} program",
         "state": {
           "off_mode": "Off",
           "reduced": "Reduced",
@@ -586,31 +586,31 @@
         "name": "Outside temperature"
       },
       "mixer_one_circuit_flow_temperature_sensor": {
-        "name": "Flow temperature circuit 1"
+        "name": "Flow temperature {circuit_lower}"
       },
       "mixer_two_circuit_flow_temperature_sensor": {
-        "name": "Flow temperature circuit 2"
+        "name": "Flow temperature {circuit_lower}"
       },
       "mixer_three_circuit_flow_temperature_sensor": {
-        "name": "Flow temperature circuit 3"
+        "name": "Flow temperature {circuit_lower}"
       },
       "mixer_four_circuit_flow_temperature_sensor": {
-        "name": "Flow temperature circuit 4"
+        "name": "Flow temperature {circuit_lower}"
       },
       "flue_gas_temperature_sensor": {
         "name": "Flue gas temperature"
       },
       "mixer_one_circuit_room_temperature_sensor": {
-        "name": "Room temperature circuit 1"
+        "name": "Room temperature {circuit_lower}"
       },
       "mixer_two_circuit_room_temperature_sensor": {
-        "name": "Room temperature circuit 2"
+        "name": "Room temperature {circuit_lower}"
       },
       "mixer_three_circuit_room_temperature_sensor": {
-        "name": "Room temperature circuit 3"
+        "name": "Room temperature {circuit_lower}"
       },
       "mixer_four_circuit_room_temperature_sensor": {
-        "name": "Room temperature circuit 4"
+        "name": "Room temperature {circuit_lower}"
       },
       "domestic_hot_water_outlet_sensor": {
         "name": "Hot water outlet temperature"
@@ -841,10 +841,10 @@
         "name": "Water pressure error threshold"
       },
       "flow_temperature_circuit1_maximum": {
-        "name": "Circuit 1 flow temperature maximum"
+        "name": "{circuit} flow temperature maximum"
       },
       "flow_temperature_circuit1_minimum": {
-        "name": "Circuit 1 flow temperature minimum"
+        "name": "{circuit} flow temperature minimum"
       },
       "flow_temperature_circuit2_maximum": {
         "name": "Circuit 2 flow temperature maximum"
@@ -859,16 +859,16 @@
         "name": "Electrical heater SmartGrid minimum"
       },
       "mixer_one_circuit_current_temperature_setpoint": {
-        "name": "Circuit 1 current temperature setpoint"
+        "name": "{circuit} current temperature setpoint"
       },
       "mixer_one_circuit_pump_minimum_speed": {
-        "name": "Circuit 1 pump minimum speed"
+        "name": "{circuit} pump minimum speed"
       },
       "mixer_one_circuit_pump_maximum_speed": {
-        "name": "Circuit 1 pump maximum speed"
+        "name": "{circuit} pump maximum speed"
       },
       "mixer_one_circuit_summer_saving_temperature": {
-        "name": "Circuit 1 summer saving temperature threshold"
+        "name": "{circuit} summer saving temperature threshold"
       },
       "mixer_two_circuit_current_temperature_setpoint": {
         "name": "Circuit 2 current temperature setpoint"
@@ -991,7 +991,7 @@
         }
       },
       "circuit_1_schedule": {
-        "name": "Heating circuit 1 schedule",
+        "name": "{heating_circuit} schedule",
         "state": {
           "reduced": "Reduced",
           "normal": "Normal",
@@ -1002,7 +1002,7 @@
         }
       },
       "circuit_2_schedule": {
-        "name": "Heating circuit 2 schedule",
+        "name": "{heating_circuit} schedule",
         "state": {
           "reduced": "Reduced",
           "normal": "Normal",
@@ -1013,7 +1013,7 @@
         }
       },
       "circuit_3_schedule": {
-        "name": "Heating circuit 3 schedule",
+        "name": "{heating_circuit} schedule",
         "state": {
           "reduced": "Reduced",
           "normal": "Normal",
@@ -1024,7 +1024,7 @@
         }
       },
       "circuit_4_schedule": {
-        "name": "Heating circuit 4 schedule",
+        "name": "{heating_circuit} schedule",
         "state": {
           "reduced": "Reduced",
           "normal": "Normal",
@@ -1082,19 +1082,19 @@
         "name": "Heating malfunction"
       },
       "mixer_one_circuit_operation_state": {
-        "name": "Pump circuit 1"
+        "name": "Pump {circuit_lower}"
       },
       "mixer_one_circuit_summer_saving": {
-        "name": "Circuit 1 summer saving"
+        "name": "{circuit} summer saving"
       },
       "mixer_two_circuit_operation_state": {
-        "name": "Pump circuit 2"
+        "name": "Pump {circuit_lower}"
       },
       "mixer_three_circuit_operation_state": {
-        "name": "Pump circuit 3"
+        "name": "Pump {circuit_lower}"
       },
       "mixer_four_circuit_operation_state": {
-        "name": "Pump circuit 4"
+        "name": "Pump {circuit_lower}"
       },
       "external_lock_active": {
         "name": "External lock active"
@@ -1115,7 +1115,7 @@
     },
     "climate": {
       "climate_circuit_1": {
-        "name": "Climate circuit 1",
+        "name": "{climate_circuit}",
         "state_attributes": {
           "program": {
             "name": "Program",
@@ -1149,7 +1149,7 @@
         }
       },
       "climate_circuit_2": {
-        "name": "Climate circuit 2",
+        "name": "{climate_circuit}",
         "state_attributes": {
           "program": {
             "name": "Program",
@@ -1183,7 +1183,7 @@
         }
       },
       "climate_circuit_3": {
-        "name": "Climate circuit 3",
+        "name": "{climate_circuit}",
         "state_attributes": {
           "program": {
             "name": "Program",
@@ -1217,7 +1217,7 @@
         }
       },
       "climate_circuit_4": {
-        "name": "Climate circuit 4",
+        "name": "{climate_circuit}",
         "state_attributes": {
           "program": {
             "name": "Program",
@@ -1391,67 +1391,67 @@
         "name": "Frost protection temperature heating circuit"
       },
       "mixer_one_circuit_room_temperature_reduced": {
-        "name": "Circuit 1 room temperature reduced"
+        "name": "{circuit} room temperature reduced"
       },
       "mixer_one_circuit_room_temperature_standard": {
-        "name": "Circuit 1 room temperature standard"
+        "name": "{circuit} room temperature standard"
       },
       "mixer_one_circuit_room_temperature_comfort": {
-        "name": "Circuit 1 room temperature comfort"
+        "name": "{circuit} room temperature comfort"
       },
       "mixer_two_circuit_room_temperature_reduced": {
-        "name": "Circuit 2 room temperature reduced"
+        "name": "{circuit} room temperature reduced"
       },
       "mixer_two_circuit_room_temperature_standard": {
-        "name": "Circuit 2 room temperature standard"
+        "name": "{circuit} room temperature standard"
       },
       "mixer_two_circuit_room_temperature_comfort": {
-        "name": "Circuit 2 room temperature comfort"
+        "name": "{circuit} room temperature comfort"
       },
       "mixer_three_circuit_room_temperature_reduced": {
-        "name": "Circuit 3 room temperature reduced"
+        "name": "{circuit} room temperature reduced"
       },
       "mixer_three_circuit_room_temperature_standard": {
-        "name": "Circuit 3 room temperature standard"
+        "name": "{circuit} room temperature standard"
       },
       "mixer_three_circuit_room_temperature_comfort": {
-        "name": "Circuit 3 room temperature comfort"
+        "name": "{circuit} room temperature comfort"
       },
       "mixer_four_circuit_room_temperature_reduced": {
-        "name": "Circuit 4 room temperature reduced"
+        "name": "{circuit} room temperature reduced"
       },
       "mixer_four_circuit_room_temperature_standard": {
-        "name": "Circuit 4 room temperature standard"
+        "name": "{circuit} room temperature standard"
       },
       "mixer_four_circuit_room_temperature_comfort": {
-        "name": "Circuit 4 room temperature comfort"
+        "name": "{circuit} room temperature comfort"
       },
       "circuit_1_heating_curve_slope": {
-        "name": "Heating curve 1 slope"
+        "name": "{heating_curve} slope"
       },
       "circuit_2_heating_curve_slope": {
-        "name": "Heating curve 2 slope"
+        "name": "{heating_curve} slope"
       },
       "circuit_3_heating_curve_slope": {
-        "name": "Heating curve 3 slope"
+        "name": "{heating_curve} slope"
       },
       "circuit_4_heating_curve_slope": {
-        "name": "Heating curve 4 slope"
+        "name": "{heating_curve} slope"
       },
       "circuit_1_heating_curve_level": {
-        "name": "Heating curve 1 level"
+        "name": "{heating_curve} level"
       },
       "circuit_2_heating_curve_level": {
-        "name": "Heating curve 2 level"
+        "name": "{heating_curve} level"
       },
       "circuit_2_flow_temperature_offset": {
         "name": "Heating circuit 2 buffer setpoint offset"
       },
       "circuit_3_heating_curve_level": {
-        "name": "Heating curve 3 level"
+        "name": "{heating_curve} level"
       },
       "circuit_4_heating_curve_level": {
-        "name": "Heating curve 4 level"
+        "name": "{heating_curve} level"
       },
       "dhw_hysteresis_on": {
         "name": "Warm water hysteresis on"

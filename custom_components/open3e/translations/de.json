@@ -344,7 +344,7 @@
         "name": "Warmwasserleistung Heute"
       },
       "flow_circuit_1_supply_temp_setpoint": {
-        "name": "Heizkreis 1 Vorlauftemperatur Soll"
+        "name": "{circuit} Vorlauftemperatur Soll"
       },
       "flow_circuit_2_supply_temp_setpoint": {
         "name": "Heizkreis 2 Vorlauftemperatur Soll"
@@ -486,7 +486,7 @@
         "name": "Bypass-Klappe Anzahl verfügbar"
       },
       "circuit_1_program": {
-        "name": "Heizkreis 1 Programm",
+        "name": "{circuit} Programm",
         "state": {
           "off_mode": "Abschaltbetrieb",
           "reduced": "Reduziert",
@@ -500,7 +500,7 @@
         }
       },
       "circuit_2_program": {
-        "name": "Heizkreis 2 Programm",
+        "name": "{circuit} Programm",
         "state": {
           "off_mode": "Abschaltbetrieb",
           "reduced": "Reduziert",
@@ -514,7 +514,7 @@
         }
       },
       "circuit_3_program": {
-        "name": "Heizkreis 3 Programm",
+        "name": "{circuit} Programm",
         "state": {
           "off_mode": "Abschaltbetrieb",
           "reduced": "Reduziert",
@@ -528,7 +528,7 @@
         }
       },
       "circuit_4_program": {
-        "name": "Heizkreis 4 Programm",
+        "name": "{circuit} Programm",
         "state": {
           "off_mode": "Abschaltbetrieb",
           "reduced": "Reduziert",
@@ -586,31 +586,31 @@
         "name": "Außentemperatur"
       },
       "mixer_one_circuit_flow_temperature_sensor": {
-        "name": "Vorlauftemperatur Heizkreis 1"
+        "name": "Vorlauftemperatur {circuit}"
       },
       "mixer_two_circuit_flow_temperature_sensor": {
-        "name": "Vorlauftemperatur Heizkreis 2"
+        "name": "Vorlauftemperatur {circuit}"
       },
       "mixer_three_circuit_flow_temperature_sensor": {
-        "name": "Vorlauftemperatur Heizkreis 3"
+        "name": "Vorlauftemperatur {circuit}"
       },
       "mixer_four_circuit_flow_temperature_sensor": {
-        "name": "Vorlauftemperatur Heizkreis 4"
+        "name": "Vorlauftemperatur {circuit}"
       },
       "flue_gas_temperature_sensor": {
         "name": "Abgastemperatur"
       },
       "mixer_one_circuit_room_temperature_sensor": {
-        "name": "Raumtemperatur Heizkreis 1"
+        "name": "Raumtemperatur {circuit}"
       },
       "mixer_two_circuit_room_temperature_sensor": {
-        "name": "Raumtemperatur Heizkreis 2"
+        "name": "Raumtemperatur {circuit}"
       },
       "mixer_three_circuit_room_temperature_sensor": {
-        "name": "Raumtemperatur Heizkreis 3"
+        "name": "Raumtemperatur {circuit}"
       },
       "mixer_four_circuit_room_temperature_sensor": {
-        "name": "Raumtemperatur Heizkreis 4"
+        "name": "Raumtemperatur {circuit}"
       },
       "domestic_hot_water_outlet_sensor": {
         "name": "Warmwasserausgangstemperatur"
@@ -841,10 +841,10 @@
         "name": "Wasserdruck Fehlerschwelle"
       },
       "flow_temperature_circuit1_maximum": {
-        "name": "Heizkreis 1 Vorlauftemperatur Maximum"
+        "name": "{circuit} Vorlauftemperatur Maximum"
       },
       "flow_temperature_circuit1_minimum": {
-        "name": "Heizkreis 1 Vorlauftemperatur Minimum"
+        "name": "{circuit} Vorlauftemperatur Minimum"
       },
       "flow_temperature_circuit2_maximum": {
         "name": "Heizkreis 2 Vorlauftemperatur Maximum"
@@ -859,16 +859,16 @@
         "name": "Heizstab SmartGrid Minimum"
       },
       "mixer_one_circuit_current_temperature_setpoint": {
-        "name": "Heizkreis 1 Temperatur Sollwert aktuell"
+        "name": "{circuit} Temperatur Sollwert aktuell"
       },
       "mixer_one_circuit_pump_minimum_speed": {
-        "name": "Heizkreis 1 Pumpe Mindestdrehzahl"
+        "name": "{circuit} Pumpe Mindestdrehzahl"
       },
       "mixer_one_circuit_pump_maximum_speed": {
-        "name": "Heizkreis 1 Pumpe Maximaldrehzahl"
+        "name": "{circuit} Pumpe Maximaldrehzahl"
       },
       "mixer_one_circuit_summer_saving_temperature": {
-        "name": "Heizkreis 1 Sommersparschaltung Temperaturgrenze"
+        "name": "{circuit} Sommersparschaltung Temperaturgrenze"
       },
       "mixer_two_circuit_current_temperature_setpoint": {
         "name": "Heizkreis 2 Temperatur Sollwert aktuell"
@@ -991,7 +991,7 @@
         }
       },
       "circuit_1_schedule": {
-        "name": "Heizkreis 1 Zeitprogramm",
+        "name": "{circuit} Zeitprogramm",
         "state": {
           "reduced": "Reduziert",
           "normal": "Normal",
@@ -1002,7 +1002,7 @@
         }
       },
       "circuit_2_schedule": {
-        "name": "Heizkreis 2 Zeitprogramm",
+        "name": "{circuit} Zeitprogramm",
         "state": {
           "reduced": "Reduziert",
           "normal": "Normal",
@@ -1013,7 +1013,7 @@
         }
       },
       "circuit_3_schedule": {
-        "name": "Heizkreis 3 Zeitprogramm",
+        "name": "{circuit} Zeitprogramm",
         "state": {
           "reduced": "Reduziert",
           "normal": "Normal",
@@ -1024,7 +1024,7 @@
         }
       },
       "circuit_4_schedule": {
-        "name": "Heizkreis 4 Zeitprogramm",
+        "name": "{circuit} Zeitprogramm",
         "state": {
           "reduced": "Reduziert",
           "normal": "Normal",
@@ -1082,19 +1082,19 @@
         "name": "Heizung Fehlfunktion"
       },
       "mixer_one_circuit_operation_state": {
-        "name": "Umwälzpumpe Heizkreis 1"
+        "name": "Umwälzpumpe {circuit}"
       },
       "mixer_one_circuit_summer_saving": {
-        "name": "Heizkreis 1 Sommersparschaltung"
+        "name": "{circuit} Sommersparschaltung"
       },
       "mixer_two_circuit_operation_state": {
-        "name": "Umwälzpumpe Heizkreis 2"
+        "name": "Umwälzpumpe {circuit}"
       },
       "mixer_three_circuit_operation_state": {
-        "name": "Umwälzpumpe Heizkreis 3"
+        "name": "Umwälzpumpe {circuit}"
       },
       "mixer_four_circuit_operation_state": {
-        "name": "Umwälzpumpe Heizkreis 4"
+        "name": "Umwälzpumpe {circuit}"
       },
       "external_lock_active": {
         "name": "Externe Sperrung"
@@ -1115,7 +1115,7 @@
     },
     "climate": {
       "climate_circuit_1": {
-        "name": "Heiz-Kühlkreis 1",
+        "name": "{climate_circuit}",
         "state_attributes": {
           "program": {
             "name": "Programm",
@@ -1149,7 +1149,7 @@
         }
       },
       "climate_circuit_2": {
-        "name": "Heiz-Kühlkreis 2",
+        "name": "{climate_circuit}",
         "state_attributes": {
           "program": {
             "name": "Programm",
@@ -1183,7 +1183,7 @@
         }
       },
       "climate_circuit_3": {
-        "name": "Heiz-Kühlkreis 3",
+        "name": "{climate_circuit}",
         "state_attributes": {
           "program": {
             "name": "Programm",
@@ -1217,7 +1217,7 @@
         }
       },
       "climate_circuit_4": {
-        "name": "Heiz-Kühlkreis 4",
+        "name": "{climate_circuit}",
         "state_attributes": {
           "program": {
             "name": "Programm",
@@ -1391,67 +1391,67 @@
         "name": "Frostschutztemperatur Heizkreis"
       },
       "mixer_one_circuit_room_temperature_reduced": {
-        "name": "Heizkreis 1 Raumtemperatur Reduziert"
+        "name": "{circuit} Raumtemperatur Reduziert"
       },
       "mixer_one_circuit_room_temperature_standard": {
-        "name": "Heizkreis 1 Raumtemperatur Normal"
+        "name": "{circuit} Raumtemperatur Normal"
       },
       "mixer_one_circuit_room_temperature_comfort": {
-        "name": "Heizkreis 1 Raumtemperatur Komfort"
+        "name": "{circuit} Raumtemperatur Komfort"
       },
       "mixer_two_circuit_room_temperature_reduced": {
-        "name": "Heizkreis 2 Raumtemperatur Reduziert"
+        "name": "{circuit} Raumtemperatur Reduziert"
       },
       "mixer_two_circuit_room_temperature_standard": {
-        "name": "Heizkreis 2 Raumtemperatur Normal"
+        "name": "{circuit} Raumtemperatur Normal"
       },
       "mixer_two_circuit_room_temperature_comfort": {
-        "name": "Heizkreis 2 Raumtemperatur Komfort"
+        "name": "{circuit} Raumtemperatur Komfort"
       },
       "mixer_three_circuit_room_temperature_reduced": {
-        "name": "Heizkreis 3 Raumtemperatur Reduziert"
+        "name": "{circuit} Raumtemperatur Reduziert"
       },
       "mixer_three_circuit_room_temperature_standard": {
-        "name": "Heizkreis 3 Raumtemperatur Normal"
+        "name": "{circuit} Raumtemperatur Normal"
       },
       "mixer_three_circuit_room_temperature_comfort": {
-        "name": "Heizkreis 3 Raumtemperatur Komfort"
+        "name": "{circuit} Raumtemperatur Komfort"
       },
       "mixer_four_circuit_room_temperature_reduced": {
-        "name": "Heizkreis 4 Raumtemperatur Reduziert"
+        "name": "{circuit} Raumtemperatur Reduziert"
       },
       "mixer_four_circuit_room_temperature_standard": {
-        "name": "Heizkreis 4 Raumtemperatur Normal"
+        "name": "{circuit} Raumtemperatur Normal"
       },
       "mixer_four_circuit_room_temperature_comfort": {
-        "name": "Heizkreis 4 Raumtemperatur Komfort"
+        "name": "{circuit} Raumtemperatur Komfort"
       },
       "circuit_1_heating_curve_slope": {
-        "name": "Heizkurve 1 Steigung"
+        "name": "{heating_curve} Steigung"
       },
       "circuit_2_heating_curve_slope": {
-        "name": "Heizkurve 2 Steigung"
+        "name": "{heating_curve} Steigung"
       },
       "circuit_3_heating_curve_slope": {
-        "name": "Heizkurve 3 Steigung"
+        "name": "{heating_curve} Steigung"
       },
       "circuit_4_heating_curve_slope": {
-        "name": "Heizkurve 4 Steigung"
+        "name": "{heating_curve} Steigung"
       },
       "circuit_1_heating_curve_level": {
-        "name": "Heizkurve 1 Verschiebung"
+        "name": "{heating_curve} Verschiebung"
       },
       "circuit_2_heating_curve_level": {
-        "name": "Heizkurve 2 Verschiebung"
+        "name": "{heating_curve} Verschiebung"
       },
       "circuit_2_flow_temperature_offset": {
         "name": "Heizkreis 2 Puffer-Sollwert Offset"
       },
       "circuit_3_heating_curve_level": {
-        "name": "Heizkurve 3 Verschiebung"
+        "name": "{heating_curve} Verschiebung"
       },
       "circuit_4_heating_curve_level": {
-        "name": "Heizkurve 4 Verschiebung"
+        "name": "{heating_curve} Verschiebung"
       },
       "dhw_hysteresis_on": {
         "name": "Warmwasser Hysterese an"
