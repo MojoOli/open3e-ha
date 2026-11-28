@@ -23,8 +23,11 @@ NAMES = ("temperature_unit", "current_temperature", "target_temperature")
 
 
 def _create(entity_class, description):
-    coordinator = SimpleNamespace(get_mqtt_topics_for_features=lambda features, device: [])
-    device = SimpleNamespace(name="Vitocal", serial_number="123")
+    coordinator = SimpleNamespace(
+        get_mqtt_topics_for_features=lambda features, device: [],
+        hass=SimpleNamespace(config=SimpleNamespace(language="en")),
+    )
+    device = SimpleNamespace(name="Vitocal", serial_number="123", circuit_names={})
     entity = entity_class(coordinator=coordinator, description=description, device=device)
     entity.async_write_ha_state = lambda: None
     return entity
