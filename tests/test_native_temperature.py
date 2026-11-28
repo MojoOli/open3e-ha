@@ -9,12 +9,13 @@ from __future__ import annotations
 import asyncio
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from homeassistant.const import UnitOfTemperature
 
 from custom_components.open3e.climate import Open3eClimate
 from custom_components.open3e.definitions.climate import CLIMATE
+from custom_components.open3e.definitions.devices import Open3eDevices
 from custom_components.open3e.definitions.water_heater import WATER_HEATER
 from custom_components.open3e.water_heater import Open3eWaterHeater
 
@@ -121,6 +122,37 @@ class WaterHeaterTest(unittest.TestCase):
         _feed(self.water_heater, self.description.temperature_target_feature.id, "50.0")
 
         self.assertFalse(self.water_heater.available)
+
+
+class VitodensWaterHeaterTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.description = next(
+            description for description in WATER_HEATER if description.required_device == Open3eDevices.Vitodens
+        )
+        self.water_heater = _create(Open3eWaterHeater, self.description)
+
+    def test_temperatures(self) -> None:
+        _feed(self.water_heater, self.description.temperature_feature.id, '{"Actual": 47.5, "Unknown": "00"}')
+        _feed(self.water_heater, self.description.temperature_target_feature.id, "48.0")
+
+        self.assertTrue(self.water_heater.available)
+        self.assertEqual(self.water_heater.native_current_temperature, 47.5)
+        self.assertEqual(self.water_heater.native_target_temperature, 48.0)
+
+    def test_unavailable_sentinel(self) -> None:
+        _feed(self.water_heater, self.description.temperature_feature.id, '{"Actual": 127.0}')
+        _feed(self.water_heater, self.description.temperature_target_feature.id, "48.0")
+
+        self.assertFalse(self.water_heater.available)
+
+    def test_written_target_shows_right_away(self) -> None:
+        _feed(self.water_heater, self.description.temperature_target_feature.id, "48.0")
+        self.water_heater.coordinator.async_set_hot_water_temperature = AsyncMock()
+
+        asyncio.run(self.water_heater.async_set_temperature(temperature=50))
+
+        self.assertEqual(self.water_heater.native_target_temperature, 50.0)
+        self.assertEqual(self.water_heater.target_temperature, 50.0)
 
 
 if __name__ == "__main__":

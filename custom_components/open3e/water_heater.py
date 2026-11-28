@@ -63,6 +63,7 @@ class Open3eWaterHeater(Open3eEntity, WaterHeaterEntity):
         self._attr_current_operation = description.operation_modes[0].to_ha_preset_mode()
         self._attr_operation_list = [mode.to_ha_preset_mode() for mode in description.operation_modes]
         self._attr_precision = PRECISION_TENTHS
+        self._attr_target_temperature_step = description.target_temperature_step
         self._attr_supported_features = (
                 WaterHeaterEntityFeature.TARGET_TEMPERATURE
                 | WaterHeaterEntityFeature.OPERATION_MODE
@@ -157,6 +158,9 @@ class Open3eWaterHeater(Open3eEntity, WaterHeaterEntity):
             temperature=temperature,
             device=self.device
         )
+        # Show the written value right away; the read-back shortly after the write confirms or corrects it.
+        self.__target_temperature = float(temperature)
+        self.async_write_ha_state()
 
     @property
     def current_operation(self) -> str | None:
@@ -174,9 +178,20 @@ class Open3eWaterHeater(Open3eEntity, WaterHeaterEntity):
         """Set new target operation mode."""
         efficiency_mode_feature = self.entity_description.efficiency_mode_feature
 
+        mode = DmwMode.from_ha_preset_mode(operation_mode)
+
         await self.coordinator.async_set_hot_water_mode(
-            mode=DmwMode.from_ha_preset_mode(operation_mode),
+            mode=mode,
             dmw_state_feature_id=self.entity_description.state_feature.id,
             dmw_efficiency_mode_feature_id=efficiency_mode_feature.id if efficiency_mode_feature is not None else None,
             device=self.device
         )
+
+        # Show the requested operation right away; the read-back confirms or corrects it.
+        if mode is not None:
+            self.__currently_on = mode != DmwMode.Off
+            if mode == DmwMode.Eco:
+                self.__current_efficiency_mode = 0
+            elif mode == DmwMode.Comfort:
+                self.__current_efficiency_mode = 2
+            self.async_write_ha_state()

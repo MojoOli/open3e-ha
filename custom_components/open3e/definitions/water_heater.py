@@ -33,6 +33,8 @@ class Open3eWaterHeaterEntityDescription(
     efficiency_mode_feature: Feature | None = None
     """Not available on every device, then the efficiency is neither read nor written."""
     operation_modes: tuple[DmwMode, ...] = (DmwMode.Eco, DmwMode.Comfort, DmwMode.Off)
+    target_temperature_step: float | None = None
+    """Step of the target temperature; None lets Home Assistant derive it from the precision."""
     """The operations offered by the entity, the first one is the initial one."""
     is_temperature_available: Callable[[float], bool] = is_vitocal_temperature_available
     """Tells whether a temperature is a real reading and not the value of a missing sensor."""
@@ -69,6 +71,8 @@ WATER_HEATER: tuple[Open3eWaterHeaterEntityDescription, ...] = (
         temperature_target_feature=Features.Temperature.DomesticHotWaterTemperatureSetpoint,
         state_feature=Features.State.DomesticHotWaterOperationState,
         operation_modes=(DmwMode.Gas, DmwMode.Off),
+        # The Vitodens rounds the setpoint to whole degrees
+        target_temperature_step=1,
         is_temperature_available=is_vitodens_temperature_available,
         is_on=is_vitodens_domestic_hot_water_on,
         parse_current_temperature=get_vitodens_domestic_hot_water_temperature,

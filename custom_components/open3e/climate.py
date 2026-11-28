@@ -189,6 +189,9 @@ class Open3eClimate(Open3eEntity, ClimateEntity):
                 device=self.device
             )
 
+        # Show the written value right away; the read-back shortly after the write confirms or corrects it.
+        self.async_write_ha_state()
+
     async def async_set_hvac_mode(self, hvac_mode: HVACMode):
         """Set new target hvac mode."""
         mode = HvacMode.from_ha_hvac_mode(hvac_mode)
@@ -199,13 +202,18 @@ class Open3eClimate(Open3eEntity, ClimateEntity):
                 hvac_mode_feature_id=self.entity_description.hvac_mode_feature.id,
                 device=self.device
             )
-            return
+        else:
+            await self.coordinator.async_set_hvac_mode(
+                mode=mode,
+                hvac_mode_feature_id=self.entity_description.hvac_mode_feature.id,
+                device=self.device
+            )
 
-        await self.coordinator.async_set_hvac_mode(
-            mode=mode,
-            hvac_mode_feature_id=self.entity_description.hvac_mode_feature.id,
-            device=self.device
-        )
+        # Show the requested mode right away; the read-back of the operation state confirms or corrects it.
+        self._attr_hvac_mode = hvac_mode
+        if hvac_mode == HVACMode.OFF:
+            self._attr_hvac_action = HVACAction.OFF
+        self.async_write_ha_state()
 
     async def async_on_data(self, feature_id: int):
         """Handle updated data from MQTT."""
