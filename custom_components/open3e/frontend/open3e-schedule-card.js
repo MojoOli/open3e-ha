@@ -43,6 +43,7 @@ const STRINGS = {
     copyTo: "Copy to",
     save: "Save",
     cancel: "Cancel",
+    close: "Close",
     saving: "Saving...",
     close: "Close editor",
     editDay: "Edit {day}",
@@ -83,6 +84,7 @@ const STRINGS = {
     copyTo: "Kopieren nach",
     save: "Speichern",
     cancel: "Abbrechen",
+    close: "Schließen",
     saving: "Speichern...",
     close: "Editor schließen",
     editDay: "{day} bearbeiten",
@@ -119,7 +121,7 @@ const STYLE = `
   .current b { color: var(--primary-text-color); font-weight: 500; }
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
   .message { padding: 16px 4px; color: var(--secondary-text-color); }
-  .axis-row, .row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 20px; column-gap: 8px;
+  .axis-row, .row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; column-gap: 8px;
     align-items: center; }
   .axis { position: relative; height: 16px; font-size: 11px; color: var(--secondary-text-color); }
   .axis span { position: absolute; top: 0; transform: translateX(-50%); }
@@ -127,16 +129,32 @@ const STYLE = `
   .axis span:last-child { transform: translateX(-100%); }
   .day { border-top: 1px solid var(--divider-color); }
   .day:first-of-type { border-top: 0; }
-  .row { min-height: 52px; padding: 6px 4px; cursor: pointer; border-radius: 8px;
-    color: var(--primary-text-color); -webkit-tap-highlight-color: transparent; }
-  .row:hover { background: var(--secondary-background-color); }
-  .row:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  .row { min-height: 52px; padding: 4px 0 4px 4px; color: var(--primary-text-color); }
+  button:focus-visible, input:focus-visible, select:focus-visible {
     outline: 2px solid var(--primary-color); outline-offset: 1px; }
-  .day.open > .row { background: var(--secondary-background-color); }
   .name { font-size: 14px; font-weight: 500; }
   .name.today { color: var(--primary-color); font-weight: 700; }
-  .chevron { width: 20px; height: 20px; color: var(--secondary-text-color); transition: transform 0.15s; }
-  .day.open .chevron { transform: rotate(180deg); }
+  button.edit { border: 0; background: transparent; color: var(--secondary-text-color); border-radius: 50%;
+    -webkit-tap-highlight-color: transparent; }
+  button.edit:hover { background: var(--secondary-background-color); color: var(--primary-text-color); }
+  button.edit:disabled { opacity: 0.3; }
+  dialog { padding: 0; border: 0; border-radius: 16px; width: min(560px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px); color: var(--primary-text-color);
+    background: var(--ha-card-background, var(--card-background-color, #fff));
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); }
+  dialog[open] { display: flex; flex-direction: column; }
+  dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+  .dialog-header { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 20px;
+    border-bottom: 1px solid var(--divider-color); }
+  .dialog-title { flex: 1; min-width: 0; }
+  .dialog-title h2 { margin: 0; font-size: 20px; font-weight: 500; }
+  .dialog-title div { font-size: 13px; color: var(--secondary-text-color); overflow-wrap: anywhere; }
+  .dialog-body { overflow-y: auto; overscroll-behavior: contain; flex: 1; }
+  .dialog-footer { padding: 12px 20px; border-top: 1px solid var(--divider-color); }
+  @media (max-width: 600px) {
+    dialog { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
+    .dialog-footer { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  }
   .bar { position: relative; height: 22px; border-radius: 6px; overflow: hidden;
     background: var(--o3e-track, var(--divider-color)); }
   .bar .default { position: absolute; inset: 0; opacity: 0.3; }
@@ -149,8 +167,7 @@ const STYLE = `
     color: var(--secondary-text-color); min-height: 16px; }
   .times span { display: inline-flex; align-items: center; gap: 4px; }
   .times .dot { width: 8px; height: 8px; }
-  .editor { padding: 8px 4px 16px; display: grid; gap: 12px; }
-  .editor[hidden] { display: none; }
+  .editor { padding: 16px 20px; display: grid; gap: 16px; }
   .preview { display: grid; gap: 2px; }
   .hint { font-size: 12px; color: var(--secondary-text-color); }
   .phases { display: grid; gap: 12px; }
@@ -186,13 +203,14 @@ const STYLE = `
   .legend span { display: inline-flex; align-items: center; gap: 4px; }
   @media (max-width: 360px) {
     ha-card, .card { padding: 8px 8px 4px; }
-    .axis-row, .row { grid-template-columns: 34px minmax(0, 1fr) 16px; column-gap: 6px; }
-    .chevron { width: 16px; height: 16px; }
+    .axis-row, .row { grid-template-columns: 34px minmax(0, 1fr) 44px; column-gap: 6px; }
   }
 `;
 
 const TRASH_PATH = "M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z";
-const CHEVRON_PATH = "M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z";
+const CHEVRON_RIGHT_PATH = "M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z";
+const CLOSE_PATH =
+  "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z";
 
 /** Create an element with attributes, properties and children (strings become text nodes). */
 function h(tag, props = {}, ...children) {
@@ -493,34 +511,58 @@ class Open3eScheduleCard extends HTMLElement {
         h("div", { class: "days" }),
         h("div", { class: "legend" }),
       ),
+      h(
+        "dialog",
+        { "aria-labelledby": "dialog-day" },
+        h(
+          "div",
+          { class: "dialog-header" },
+          h("div", { class: "dialog-title" }, h("h2", { id: "dialog-day" }), h("div")),
+          h(
+            "button",
+            { type: "button", class: "icon edit close", onclick: () => this._closeDialog() },
+            svgIcon(CLOSE_PATH),
+          ),
+        ),
+        h("div", { class: "dialog-body" }),
+        h("div", { class: "dialog-footer" }),
+      ),
     );
+    const dialog = root.querySelector("dialog");
     this._els = {
       title: root.querySelector(".title"),
       current: root.querySelector(".current"),
       message: root.querySelector(".message"),
       days: root.querySelector(".days"),
       legend: root.querySelector(".legend"),
+      dialog,
+      dialogDay: dialog.querySelector(".dialog-title h2"),
+      dialogEntity: dialog.querySelector(".dialog-title div"),
+      dialogClose: dialog.querySelector("button.close"),
+      dialogBody: dialog.querySelector(".dialog-body"),
+      dialogFooter: dialog.querySelector(".dialog-footer"),
     };
+    // Escape closes the dialog through its cancel event; keep it open while saving.
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      this._closeDialog();
+    });
+    // A tap on the backdrop (outside the dialog's box) closes it as well.
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) this._closeDialog();
+    });
     this._dayEls = [];
     this._els.days.append(
       h("div", { class: "axis-row" }, h("div"), this._axis(), h("div")),
       ...DAY_KEYS.map((_, index) => {
-        const row = h("div", {
-          class: "row",
-          role: "button",
-          tabindex: "0",
-          "aria-expanded": "false",
-          onclick: () => this._toggleDay(index),
-          onkeydown: (event) => {
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              this._toggleDay(index);
-            }
-          },
-        });
-        const editor = h("div", { class: "editor", hidden: true });
-        const wrapper = h("div", { class: "day" }, row, editor);
-        this._dayEls.push({ wrapper, row, editor });
+        const row = h("div", { class: "row" });
+        const edit = h(
+          "button",
+          { type: "button", class: "icon edit", onclick: () => this._openDialog(index) },
+          svgIcon(CHEVRON_RIGHT_PATH),
+        );
+        const wrapper = h("div", { class: "day" }, row);
+        this._dayEls.push({ wrapper, row, edit });
         return wrapper;
       }),
     );
@@ -549,16 +591,17 @@ class Open3eScheduleCard extends HTMLElement {
     }
 
     const today = todayIndex(this._hass.config?.time_zone);
-    this._dayEls.forEach(({ wrapper, row }, index) => {
+    this._dayEls.forEach(({ row, edit }, index) => {
       const phases = this._savedPhases(index);
-      const isOpen = this._openDay === index;
-      wrapper.classList.toggle("open", isOpen);
-      row.setAttribute("aria-expanded", String(isOpen));
-      row.setAttribute("aria-label", `${this._dayName(index)}${index === today ? ` (${this._t("today")})` : ""}: ${this._summary(phases)}. ${this._t("editDay", { day: this._dayName(index) })}`);
+      row.setAttribute("role", "group");
+      row.setAttribute("aria-label", `${this._dayName(index)}${index === today ? ` (${this._t("today")})` : ""}: ${this._summary(phases)}`);
+      edit.disabled = !phases;
+      edit.setAttribute("aria-label", this._t("editDay", { day: this._dayName(index) }));
+      edit.title = this._t("editDay", { day: this._dayName(index) });
       row.replaceChildren(
         h("div", { class: `name${index === today ? " today" : ""}`, text: this._lookup("daysShort")[index] }),
         phases ? this._bar(phases) : h("div", { class: "hint", text: this._t("notAvailable") }),
-        h("div", { class: "chevron" }, svgIcon(CHEVRON_PATH)),
+        edit,
         h(
           "div",
           { class: "times", "aria-hidden": "true" },
@@ -581,12 +624,8 @@ class Open3eScheduleCard extends HTMLElement {
 
   // ----- editor
 
-  _toggleDay(index) {
+  _openDialog(index) {
     if (this._busy) return;
-    const previous = this._openDay;
-    this._closeEditor();
-    if (previous === index) return;
-
     const phases = this._savedPhases(index);
     if (!phases) return;
     this._openDay = index;
@@ -595,26 +634,31 @@ class Open3eScheduleCard extends HTMLElement {
       .map((p) => ({ ...p, key: this._nextKey++ }));
     this._copyTo = new Set();
     this._saveError = "";
-    this._dayEls[index].wrapper.classList.add("open");
-    this._dayEls[index].row.setAttribute("aria-expanded", "true");
+    const { dialog, dialogDay, dialogEntity, dialogClose } = this._els;
+    dialogDay.textContent = this._dayName(index);
+    dialogEntity.textContent = this._els.title.textContent;
+    dialogClose.setAttribute("aria-label", this._t("close"));
+    dialogClose.title = this._t("close");
     this._renderEditor();
+    dialog.showModal();
+    this._els.dialogBody.scrollTop = 0;
   }
 
-  _closeEditor() {
-    if (this._openDay === null) return;
-    const { wrapper, row, editor } = this._dayEls[this._openDay];
-    wrapper.classList.remove("open");
-    row.setAttribute("aria-expanded", "false");
-    editor.hidden = true;
-    editor.replaceChildren();
+  /** Close the dialog without saving (not while a save is running) and give the focus back to the day's button. */
+  _closeDialog() {
+    if (this._busy || this._openDay === null) return;
+    const index = this._openDay;
+    this._els.dialog.close();
+    this._els.dialogBody.replaceChildren();
+    this._els.dialogFooter.replaceChildren();
     this._openDay = null;
     this._editor = null;
+    this._dayEls[index].edit.focus();
   }
 
   /** (Re)build the editor of the open day from the draft; called when phases are added or removed only. */
   _renderEditor() {
     const index = this._openDay;
-    const { editor } = this._dayEls[index];
     const modeOptions = [...this._modeLabels.entries()];
     const known = new Set(modeOptions.map(([value]) => value));
     for (const phase of this._draft) {
@@ -684,7 +728,7 @@ class Open3eScheduleCard extends HTMLElement {
     refs.add = h("button", { type: "button", onclick: () => this._addPhase() }, `+ ${this._t("addPhase")}`);
     refs.error = h("div", { class: "error", role: "alert" });
     refs.save = h("button", { type: "button", class: "primary", onclick: () => this._save() }, this._t("save"));
-    refs.cancel = h("button", { type: "button", onclick: () => this._toggleDay(index) }, this._t("cancel"));
+    refs.cancel = h("button", { type: "button", onclick: () => this._closeDialog() }, this._t("cancel"));
     refs.chips = DAY_KEYS.map((_, other) =>
       other === index
         ? null
@@ -702,23 +746,19 @@ class Open3eScheduleCard extends HTMLElement {
           }),
     );
 
-    editor.replaceChildren(
-      refs.preview,
-      h("div", { class: "phases" }, phaseEls),
-      refs.empty,
-      refs.add,
-      h("div", { class: "copy", role: "group", "aria-label": this._t("copyTo") }, h("span", { class: "label", text: this._t("copyTo") }), refs.chips),
-      refs.error,
-      h("div", { class: "actions" }, refs.cancel, refs.save),
+    this._els.dialogBody.replaceChildren(
+      h(
+        "div",
+        { class: "editor" },
+        refs.preview,
+        h("div", { class: "phases" }, phaseEls),
+        refs.empty,
+        refs.add,
+        h("div", { class: "copy", role: "group", "aria-label": this._t("copyTo") }, h("span", { class: "label", text: this._t("copyTo") }), refs.chips),
+        refs.error,
+      ),
     );
-    editor.onkeydown = (event) => {
-      if (event.key === "Escape" && !this._busy) {
-        event.stopPropagation();
-        this._toggleDay(index);
-        this._dayEls[index].row.focus();
-      }
-    };
-    editor.hidden = false;
+    this._els.dialogFooter.replaceChildren(h("div", { class: "actions" }, refs.cancel, refs.save));
     this._editor = refs;
     this._refreshEditor();
   }
@@ -740,6 +780,7 @@ class Open3eScheduleCard extends HTMLElement {
     refs.save.disabled = this._busy || !result.ok;
     refs.save.textContent = this._busy ? this._t("saving") : this._t("save");
     refs.cancel.disabled = this._busy;
+    this._els.dialogClose.disabled = this._busy;
     refs.chips.forEach((chip) => chip && (chip.disabled = this._busy));
     refs.error.textContent = this._saveError || result.general;
   }
@@ -817,7 +858,7 @@ class Open3eScheduleCard extends HTMLElement {
     }
 
     this._busy = false;
-    this._closeEditor();
+    this._closeDialog();
     this._renderData();
   }
 }
