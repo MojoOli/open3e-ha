@@ -1300,6 +1300,18 @@
           "open": "Open",
           "automatic": "Automatic"
         }
+      },
+      "legionella_protection_start_weekday": {
+        "name": "Hygiene program start weekday",
+        "state": {
+          "monday": "Monday",
+          "tuesday": "Tuesday",
+          "wednesday": "Wednesday",
+          "thursday": "Thursday",
+          "friday": "Friday",
+          "saturday": "Saturday",
+          "sunday": "Sunday"
+        }
       }
     },
     "water_heater": {
@@ -1313,6 +1325,9 @@
       },
       "hot_water_circulation_pump": {
         "name": "Hot water circulation pump"
+      },
+      "legionella_protection_switch": {
+        "name": "Hygiene program"
       }
     },
     "fan": {
@@ -1328,6 +1343,11 @@
             }
           }
         }
+      }
+    },
+    "time": {
+      "legionella_protection_start": {
+        "name": "Hygiene program start"
       }
     }
   }

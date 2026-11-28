@@ -6,7 +6,7 @@ import asyncio
 import logging
 import time
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import time as time_of_day, timedelta
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import callback
@@ -17,6 +17,7 @@ from custom_components.open3e.definitions.subfeatures.buffer import Buffer
 from custom_components.open3e.definitions.subfeatures.bypass_operation_state import BypassOperationState
 from custom_components.open3e.definitions.subfeatures.dmw_mode import DmwMode
 from custom_components.open3e.definitions.subfeatures.hysteresis import Hysteresis
+from custom_components.open3e.definitions.subfeatures.legionella_protection import LegionellaProtectionWeekday
 from custom_components.open3e.definitions.subfeatures.program import Program
 from custom_components.open3e.definitions.subfeatures.smart_grid_temperature_offsets import SmartGridTemperatureOffsets
 from .api import Open3eMqttClient
@@ -502,6 +503,51 @@ class Open3eDataUpdateCoordinator(DataUpdateCoordinator):
             hass=self.hass,
             feature_id=feature_id,
             is_on=is_on,
+            device_id=device.id
+        )
+
+        self.async_refresh_feature(device, [feature_id])
+
+    async def async_set_legionella_protection(
+            self,
+            feature_id: int,
+            is_on: bool,
+            device: Open3eDataDevice
+    ):
+        await self.__client.async_set_legionella_protection(
+            hass=self.hass,
+            feature_id=feature_id,
+            is_on=is_on,
+            device_id=device.id
+        )
+
+        self.async_refresh_feature(device, [feature_id])
+
+    async def async_set_legionella_protection_start(
+            self,
+            feature_id: int,
+            value: time_of_day,
+            device: Open3eDataDevice
+    ):
+        await self.__client.async_set_legionella_protection_start(
+            hass=self.hass,
+            feature_id=feature_id,
+            value=value,
+            device_id=device.id
+        )
+
+        self.async_refresh_feature(device, [feature_id])
+
+    async def async_set_legionella_protection_weekday(
+            self,
+            feature_id: int,
+            weekday: LegionellaProtectionWeekday,
+            device: Open3eDataDevice
+    ):
+        await self.__client.async_set_legionella_protection_weekday(
+            hass=self.hass,
+            feature_id=feature_id,
+            weekday=weekday,
             device_id=device.id
         )
 

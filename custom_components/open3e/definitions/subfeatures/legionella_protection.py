@@ -1,3 +1,4 @@
+from datetime import time
 from enum import StrEnum
 from typing import Any
 
@@ -62,3 +63,31 @@ def get_legionella_protection_target_temperature(data: Any) -> float | None:
         return float(value)
     except (TypeError, ValueError, KeyError):
         return None
+
+
+def is_legionella_protection_active(data: Any) -> bool | None:
+    """Parse feature 873 ({"Mode": 1, "State": 0}, Mode 1 = activated), None on bad input."""
+    try:
+        value = json_loads(data) if isinstance(data, (str, bytes)) else data
+        return int(value["Mode"]) == 1
+    except (TypeError, ValueError, KeyError):
+        return None
+
+
+def get_legionella_protection_start(data: Any) -> time | None:
+    """Parse the start time "HH:MM" (or "HH:MM:SS") of feature 875, None on bad input."""
+    try:
+        value = json_loads(data) if isinstance(data, (str, bytes)) else data
+        return parse_time(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def legionella_protection_start_to_api(value: time) -> str:
+    """Map a time of day to the "HH:MM" string feature 875 is written as; seconds are dropped."""
+    return value.strftime("%H:%M")
+
+
+def legionella_protection_weekday_to_api(weekday: LegionellaProtectionWeekday | str) -> int:
+    """Map a weekday to the int (0 = Monday) feature 876 is written as."""
+    return list(LegionellaProtectionWeekday).index(LegionellaProtectionWeekday(weekday))

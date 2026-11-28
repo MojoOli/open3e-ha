@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from typing import Callable, Any, Awaitable
 
 from homeassistant.components.select import SelectEntityDescription
+from homeassistant.const import EntityCategory
 
 from .devices import Open3eDevices
 from .entity_description import Open3eEntityDescription
@@ -9,6 +10,7 @@ from .features import Features
 from .open3e_data import Open3eDataDevice
 from .subfeatures.buffer_mode import BufferMode
 from .subfeatures.bypass_operation_state import BypassOperationState, get_bypass_operation_state
+from .subfeatures.legionella_protection import LegionellaProtectionWeekday, get_legionella_protection_weekday
 from .subfeatures.vitoair_quick_mode import VitoairQuickMode, get_vitoair_quick_mode
 from .. import Open3eDataUpdateCoordinator
 
@@ -77,5 +79,26 @@ SELECTS: tuple[Open3eSelectEntityDescription, ...] = (
         key="quick_operation_mode",
         translation_key="quick_operation_mode",
         required_device=Open3eDevices.Vitoair
+    ),
+
+    ################
+    ### VITODENS ###
+    ################
+
+    Open3eSelectEntityDescription(
+        poll_data_features=[Features.Time.LegionellaProtectionWeekday],
+        options=[weekday for weekday in LegionellaProtectionWeekday],
+        get_option=get_legionella_protection_weekday,
+        set_option=lambda option, device, coordinator: coordinator.async_set_legionella_protection_weekday(
+            feature_id=Features.Time.LegionellaProtectionWeekday.id,
+            weekday=LegionellaProtectionWeekday(option),
+            device=device
+        ),
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        icon="mdi:calendar-week",
+        key="legionella_protection_start_weekday",
+        translation_key="legionella_protection_start_weekday",
+        required_device=Open3eDevices.Vitodens
     ),
 )

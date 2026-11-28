@@ -1300,6 +1300,18 @@
           "open": "Geöffnet",
           "automatic": "Automatisch"
         }
+      },
+      "legionella_protection_start_weekday": {
+        "name": "Hygienefunktion Start-Wochentag",
+        "state": {
+          "monday": "Montag",
+          "tuesday": "Dienstag",
+          "wednesday": "Mittwoch",
+          "thursday": "Donnerstag",
+          "friday": "Freitag",
+          "saturday": "Samstag",
+          "sunday": "Sonntag"
+        }
       }
     },
     "water_heater": {
@@ -1313,6 +1325,9 @@
       },
       "hot_water_circulation_pump": {
         "name": "Warmwasser Zirkulationspumpe"
+      },
+      "legionella_protection_switch": {
+        "name": "Hygienefunktion"
       }
     },
     "fan": {
@@ -1328,6 +1343,11 @@
             }
           }
         }
+      }
+    },
+    "time": {
+      "legionella_protection_start": {
+        "name": "Hygienefunktion Start"
       }
     }
   }

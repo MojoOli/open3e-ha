@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from datetime import time
 from typing import Callable, Any
 
 from homeassistant.components import mqtt
@@ -16,6 +17,11 @@ from custom_components.open3e.definitions.subfeatures.buffer import Buffer
 from custom_components.open3e.definitions.subfeatures.bypass_operation_state import BypassOperationState
 from custom_components.open3e.definitions.subfeatures.dmw_mode import DmwMode
 from custom_components.open3e.definitions.subfeatures.hysteresis import Hysteresis
+from custom_components.open3e.definitions.subfeatures.legionella_protection import (
+    LegionellaProtectionWeekday,
+    legionella_protection_start_to_api,
+    legionella_protection_weekday_to_api,
+)
 from custom_components.open3e.definitions.subfeatures.program import Program
 from custom_components.open3e.definitions.subfeatures.smart_grid_temperature_offsets import SmartGridTemperatureOffsets
 from custom_components.open3e.definitions.subfeatures.temperature_cooling import TemperatureCooling
@@ -615,6 +621,69 @@ class Open3eMqttClient:
                     feature_id=feature_id,
                     sub_feature="State",
                     data=1 if is_on else 0,
+                    device_id=device_id
+                )
+            )
+        except Exception as exception:
+            raise Open3eError(exception)
+
+    # Upstream open3e marks DIDs 873, 875 and 876 as read-only (acc="ro"), but that is documentation only and
+    # not enforced; the ViCare app changes them, so the three writes below do the same.
+    async def async_set_legionella_protection(
+            self,
+            hass: HomeAssistant,
+            feature_id: int,
+            is_on: bool,
+            device_id: int
+    ):
+        try:
+            _LOGGER.debug(f"Setting legionella protection to {is_on} of feature ID {feature_id}")
+            await self.__async_publish_command(
+                hass=hass,
+                payload=self.__write_json_payload(
+                    feature_id=feature_id,
+                    sub_feature="Mode",
+                    data=1 if is_on else 0,
+                    device_id=device_id
+                )
+            )
+        except Exception as exception:
+            raise Open3eError(exception)
+
+    async def async_set_legionella_protection_start(
+            self,
+            hass: HomeAssistant,
+            feature_id: int,
+            value: time,
+            device_id: int
+    ):
+        try:
+            _LOGGER.debug(f"Setting legionella protection start to {value} of feature ID {feature_id}")
+            await self.__async_publish_command(
+                hass=hass,
+                payload=self.__write_json_payload(
+                    feature_id=feature_id,
+                    data=legionella_protection_start_to_api(value),
+                    device_id=device_id
+                )
+            )
+        except Exception as exception:
+            raise Open3eError(exception)
+
+    async def async_set_legionella_protection_weekday(
+            self,
+            hass: HomeAssistant,
+            feature_id: int,
+            weekday: LegionellaProtectionWeekday,
+            device_id: int
+    ):
+        try:
+            _LOGGER.debug(f"Setting legionella protection weekday to {weekday} of feature ID {feature_id}")
+            await self.__async_publish_command(
+                hass=hass,
+                payload=self.__write_json_payload(
+                    feature_id=feature_id,
+                    data=legionella_protection_weekday_to_api(weekday),
                     device_id=device_id
                 )
             )
