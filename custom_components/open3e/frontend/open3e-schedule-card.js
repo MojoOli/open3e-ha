@@ -1,3 +1,4 @@
+// @ts-check
 /*
  * Open3e schedule card: shows and edits the weekly time schedule of an Open3e schedule sensor
  * (heating circuits, domestic hot water, DHW circulation of a Vitodens).
@@ -7,6 +8,26 @@
  *   type: custom:open3e-schedule-card
  *   entity: sensor.<device>_circuit_1_schedule
  *   title: Heating circuit 1   # optional
+ */
+
+/**
+ * @typedef {{entity: string, title?: string}} CardConfig
+ * @typedef {{start: string, stop: string, mode: number}} Phase
+ * @typedef {Phase & {key: number}} DraftPhase  A phase in the editor, with a stable key.
+ * @typedef {{value: number | string, label: string}} ModeInfo
+ * @typedef {{[day: string]: unknown, kind?: string, max_phases?: number, modes?: ModeInfo[],
+ *   friendly_name?: string}} ScheduleAttributes  Phases per weekday key (monday ... sunday) as arrays.
+ * @typedef {{state: string, attributes: ScheduleAttributes}} StateObject
+ * @typedef {{
+ *   states: {[entityId: string]: StateObject},
+ *   callService: (domain: string, service: string, data?: object, target?: object) => Promise<unknown>,
+ *   locale?: {language?: string},
+ *   language?: string,
+ *   themes?: {darkMode?: boolean},
+ *   config?: {time_zone?: string},
+ * }} HomeAssistant  The parts of Home Assistant's hass object the card uses.
+ * @typedef {(key: string, vars?: {[name: string]: string | number}) => string} Translate
+ * @typedef {{index: number, start: number, stop: number}} ValidPhase
  */
 
 const CARD_TYPE = "open3e-schedule-card";
@@ -43,7 +64,6 @@ const STRINGS = {
     copyTo: "Copy to",
     save: "Save",
     cancel: "Cancel",
-    close: "Close",
     saving: "Saving...",
     close: "Close editor",
     editDay: "Edit {day}",
@@ -84,7 +104,6 @@ const STRINGS = {
     copyTo: "Kopieren nach",
     save: "Speichern",
     cancel: "Abbrechen",
-    close: "Schließen",
     saving: "Speichern...",
     close: "Editor schließen",
     editDay: "{day} bearbeiten",
@@ -213,7 +232,13 @@ const CHEVRON_RIGHT_PATH = "M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59
 const CLOSE_PATH =
   "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z";
 
-/** Create an element with attributes, properties and children (strings become text nodes). */
+/**
+ * Create an element with attributes, properties and children (strings become text nodes).
+ * @param {string} tag
+ * @param {{[name: string]: any}} [props]
+ * @param {...any} children
+ * @returns {any} the element (any: callers set properties like disabled or value on it)
+ */
 function h(tag, props = {}, ...children) {
   const el = document.createElement(tag);
   for (const [key, value] of Object.entries(props)) {
@@ -231,6 +256,10 @@ function h(tag, props = {}, ...children) {
   return el;
 }
 
+/**
+ * @param {string} path SVG path data of a 24x24 icon
+ * @returns {SVGSVGElement}
+ */
 function svgIcon(path) {
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
@@ -243,7 +272,12 @@ function svgIcon(path) {
   return svg;
 }
 
-/** Minutes since midnight of HH:MM, null if invalid. 24:00 is only allowed as an end. */
+/**
+ * Minutes since midnight of HH:MM, null if invalid. 24:00 is only allowed as an end.
+ * @param {unknown} value
+ * @param {boolean} [allowEndOfDay]
+ * @returns {number | null}
+ */
 function toMinutes(value, allowEndOfDay = false) {
   const match = /^(\d{1,2}):(\d{2})$/.exec(String(value ?? "").trim());
   if (!match) return null;
@@ -254,15 +288,25 @@ function toMinutes(value, allowEndOfDay = false) {
   return hour > 23 ? null : hour * 60 + minute;
 }
 
+/**
+ * @param {number} minutes since midnight
+ * @returns {string} HH:MM
+ */
 function toTime(minutes) {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
-/** Index of today (Monday = 0) in the time zone of Home Assistant where the browser supports Temporal. */
+/**
+ * Index of today (Monday = 0) in the time zone of Home Assistant where the browser supports Temporal.
+ * @param {string} [timeZone]
+ * @returns {number}
+ */
 function todayIndex(timeZone) {
   try {
-    if (typeof Temporal !== "undefined") {
-      return Temporal.Now.plainDateISO(timeZone || undefined).dayOfWeek - 1;
+    // Temporal is not in TypeScript's DOM lib yet
+    const temporal = /** @type {any} */ (globalThis).Temporal;
+    if (temporal) {
+      return temporal.Now.plainDateISO(timeZone || undefined).dayOfWeek - 1;
     }
   } catch (_) {
     // unknown time zone: fall through to the browser's local time
@@ -270,9 +314,17 @@ function todayIndex(timeZone) {
   return (new Date().getDay() + 6) % 7;
 }
 
-/** Validate the phases of a day like the integration does. Returns a map of phase index to message. */
+/**
+ * Validate the phases of a day like the integration does. Returns a map of phase index to message.
+ * @param {Phase[]} phases
+ * @param {number} maxPhases
+ * @param {Translate} t
+ * @returns {{errors: {[index: number]: string}, general: string, ok: boolean}}
+ */
 function validatePhases(phases, maxPhases, t) {
+  /** @type {{[index: number]: string}} */
   const errors = {};
+  /** @type {ValidPhase[]} */
   const valid = [];
   phases.forEach((phase, index) => {
     const start = toMinutes(phase.start);
@@ -291,12 +343,21 @@ function validatePhases(phases, maxPhases, t) {
   return { errors, general, ok: !general && Object.keys(errors).length === 0 };
 }
 
-/** The largest free gap of the day as [start, stop] in minutes, null if less than ten minutes are free. */
+/**
+ * The largest free gap of the day as [start, stop] in minutes, null if less than ten minutes are free.
+ * @param {Phase[]} phases
+ * @returns {[number, number] | null}
+ */
 function findFreeSlot(phases) {
-  const taken = phases
-    .map((p) => [toMinutes(p.start), toMinutes(p.stop, true)])
-    .filter(([start, stop]) => start !== null && stop !== null && start < stop)
-    .sort((a, b) => a[0] - b[0]);
+  /** @type {[number, number][]} */
+  const taken = [];
+  for (const p of phases) {
+    const start = toMinutes(p.start);
+    const stop = toMinutes(p.stop, true);
+    if (start !== null && stop !== null && start < stop) taken.push([start, stop]);
+  }
+  taken.sort((a, b) => a[0] - b[0]);
+  /** @type {[number, number][]} */
   const gaps = [];
   let cursor = 0;
   for (const [start, stop] of taken) {
@@ -304,6 +365,7 @@ function findFreeSlot(phases) {
     cursor = Math.max(cursor, stop);
   }
   if (cursor < DAY_MINUTES) gaps.push([cursor, DAY_MINUTES]);
+  /** @type {[number, number] | null} */
   let best = null;
   for (const gap of gaps) {
     if (gap[1] - gap[0] >= 10 && (best === null || gap[1] - gap[0] > best[1] - best[0])) best = gap;
@@ -315,6 +377,10 @@ function findFreeSlot(phases) {
 }
 
 class Open3eScheduleCard extends HTMLElement {
+  /**
+   * @param {HomeAssistant} hass
+   * @returns {{entity: string}}
+   */
   static getStubConfig(hass) {
     const entity = Object.entries(hass?.states ?? {}).find(
       ([id, state]) =>
@@ -326,19 +392,34 @@ class Open3eScheduleCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
+    /** @type {CardConfig | null} */
     this._config = null;
+    /** @type {HomeAssistant | null} */
     this._hass = null;
+    /** @type {StateObject | undefined} */
     this._stateObj = undefined;
+    /** @type {number | null} index of the day in the open editor */
     this._openDay = null;
+    /** @type {DraftPhase[]} */
     this._draft = [];
+    /** @type {Set<number>} */
     this._copyTo = new Set();
     this._busy = false;
     this._saveError = "";
+    /** @type {{[index: number]: {phases: Phase[], before: string | undefined, at: number}}} */
     this._optimistic = {};
     this._nextKey = 1;
     this._rendered = false;
+    this._useHaSelectors = false;
+    /** @type {any} element references of the card, set with the skeleton (any: many lookups of known elements) */
+    this._els = null;
+    /** @type {{wrapper: HTMLElement, row: any, edit: any}[]} */
+    this._dayEls = [];
+    /** @type {any} element references of the open editor */
+    this._editor = null;
   }
 
+  /** @param {CardConfig} config */
   setConfig(config) {
     if (!config || typeof config.entity !== "string" || !config.entity) {
       throw new Error("The card needs an entity.");
@@ -350,29 +431,43 @@ class Open3eScheduleCard extends HTMLElement {
     if (this._hass) this._update();
   }
 
+  /** @param {HomeAssistant} hass */
   set hass(hass) {
     this._hass = hass;
     this.toggleAttribute("dark", Boolean(hass?.themes?.darkMode));
     this._update();
   }
 
+  /** @returns {number} */
   getCardSize() {
     return 9;
   }
 
+  /** @returns {{columns: number, rows: string, min_columns: number}} */
   getGridOptions() {
     return { columns: 12, rows: "auto", min_columns: 6 };
   }
 
   // ----- helpers
 
+  /**
+   * @param {string} key dotted path into STRINGS
+   * @returns {any} a string, or an array for the day names
+   */
   _lookup(key) {
     const language = String(this._hass?.locale?.language ?? this._hass?.language ?? "en").toLowerCase();
-    const dictionary = STRINGS[language] ?? STRINGS[language.split("-")[0]] ?? STRINGS.en;
+    const strings = /** @type {{[language: string]: any}} */ (STRINGS);
+    const dictionary = strings[language] ?? strings[language.split("-")[0]] ?? STRINGS.en;
+    /** @param {any} source */
     const find = (source) => key.split(".").reduce((node, part) => node?.[part], source);
     return find(dictionary) ?? find(STRINGS.en);
   }
 
+  /**
+   * @param {string} key
+   * @param {{[name: string]: string | number}} [vars]
+   * @returns {string}
+   */
   _t(key, vars = {}) {
     let text = this._lookup(key);
     if (typeof text !== "string") return key;
@@ -380,53 +475,85 @@ class Open3eScheduleCard extends HTMLElement {
     return text;
   }
 
+  /**
+   * @param {number} index
+   * @returns {string}
+   */
   _dayName(index) {
     return this._lookup("days")?.[index] ?? DAY_KEYS[index];
   }
 
+  /** @returns {ScheduleAttributes} */
   get _attributes() {
     return this._stateObj?.attributes ?? {};
   }
 
+  /** @returns {number} */
   get _maxPhases() {
     return Number(this._attributes.max_phases) || 8;
   }
 
+  /** @returns {"domestic_hot_water" | "circuit"} */
   get _kind() {
     return this._attributes.kind === "domestic_hot_water" ? "domestic_hot_water" : "circuit";
   }
 
+  /** @returns {string} */
   get _defaultLabel() {
     return this._kind === "circuit" ? "reduced" : "off";
   }
 
-  /** value (number) to label (reduced, normal, comfort, on) of the modes the integration offers */
+  /**
+   * value (number) to label (reduced, normal, comfort, on) of the modes the integration offers
+   * @returns {Map<number, string>}
+   */
   get _modeLabels() {
+    /** @type {Map<number, string>} */
     const labels = new Map();
     for (const mode of this._attributes.modes ?? []) labels.set(Number(mode.value), String(mode.label));
     return labels;
   }
 
+  /**
+   * @param {string} label
+   * @returns {string}
+   */
   _modeText(label) {
     return this._t(`mode.${label}`);
   }
 
+  /**
+   * @param {number | string} value
+   * @returns {string}
+   */
   _modeName(value) {
     const label = this._modeLabels.get(Number(value));
     return label ? this._modeText(label) : this._t("modeNumber", { mode: value });
   }
 
+  /**
+   * @param {number | string} value
+   * @returns {string} CSS color
+   */
   _modeColor(value) {
-    return COLORS[this._modeLabels.get(Number(value))] ?? COLORS.other;
+    return this._labelColor(this._modeLabels.get(Number(value)));
   }
 
+  /**
+   * @param {string} [label]
+   * @returns {string} CSS color
+   */
   _labelColor(label) {
-    return COLORS[label] ?? COLORS.other;
+    return (/** @type {{[label: string]: string}} */ (COLORS))[label ?? ""] ?? COLORS.other;
   }
 
-  /** The saved phases of a day (or the ones just saved, until the entity reports them), null if unknown. */
+  /**
+   * The saved phases of a day (or the ones just saved, until the entity reports them), null if unknown.
+   * @param {number} index
+   * @returns {Phase[] | null}
+   */
   _savedPhases(index) {
-    const reported = this._attributes[DAY_KEYS[index]];
+    const reported = /** @type {Phase[] | undefined} */ (this._attributes[DAY_KEYS[index]]);
     const pending = this._optimistic[index];
     if (pending) {
       if (JSON.stringify(reported) === pending.before && Date.now() - pending.at < OPTIMISTIC_MS) {
@@ -437,6 +564,10 @@ class Open3eScheduleCard extends HTMLElement {
     return Array.isArray(reported) ? reported : null;
   }
 
+  /**
+   * @param {Phase[]} phases
+   * @returns {Phase[]}
+   */
   _normalize(phases) {
     return phases.map((p) => ({
       start: toTime(toMinutes(p.start) ?? 0),
@@ -447,6 +578,10 @@ class Open3eScheduleCard extends HTMLElement {
 
   // ----- bar
 
+  /**
+   * @param {Phase[] | null} phases
+   * @returns {any}
+   */
   _bar(phases) {
     const bar = h("div", { class: "bar" });
     bar.append(h("div", { class: "default", style: `background: ${this._labelColor(this._defaultLabel)}` }));
@@ -467,6 +602,7 @@ class Open3eScheduleCard extends HTMLElement {
     return bar;
   }
 
+  /** @returns {any} */
   _axis() {
     return h(
       "div",
@@ -475,6 +611,10 @@ class Open3eScheduleCard extends HTMLElement {
     );
   }
 
+  /**
+   * @param {Phase[] | null} phases
+   * @returns {string}
+   */
   _summary(phases) {
     if (!phases) return this._t("notAvailable");
     if (phases.length === 0) return this._t("noPhases");
@@ -485,6 +625,7 @@ class Open3eScheduleCard extends HTMLElement {
 
   // ----- rendering
 
+  /** Render again where the entity changed. */
   _update() {
     if (!this._config || !this._hass) return;
     const stateObj = this._hass.states?.[this._config.entity];
@@ -500,8 +641,9 @@ class Open3eScheduleCard extends HTMLElement {
     this._renderData();
   }
 
+  /** Build the static structure of the card and the dialog once. */
   _renderSkeleton() {
-    const root = this.shadowRoot;
+    const root = /** @type {ShadowRoot} */ (this.shadowRoot);
     root.replaceChildren(
       h("style", { text: STYLE }),
       h(
@@ -569,6 +711,7 @@ class Open3eScheduleCard extends HTMLElement {
     );
   }
 
+  /** Fill the card from the entity: title, current level, day rows and legend. */
   _renderData() {
     const stateObj = this._stateObj;
     const { title, current, message, days, legend } = this._els;
@@ -629,12 +772,14 @@ class Open3eScheduleCard extends HTMLElement {
    * Make Home Assistant's selectors (ha-selector, as used in HA's own forms) available for the time and mode fields. Dashboards usually have
    * it already; otherwise the card helpers load it with a card editor. False when it can't be loaded, then the
    * dialog falls back to the browser's time input.
+   * @returns {Promise<boolean>}
    */
   async _ensureHaSelectors() {
     if (customElements.get("ha-selector")) return true;
     try {
       const load = (async () => {
-        const helpers = await window.loadCardHelpers?.();
+        // Home Assistant's card helpers and the card classes are not typed here
+        const helpers = await /** @type {any} */ (window).loadCardHelpers?.();
         const card = await helpers?.createCardElement({ type: "entities", entities: [] });
         await card?.constructor?.getConfigElement?.();
         await customElements.whenDefined("ha-selector");
@@ -646,10 +791,17 @@ class Open3eScheduleCard extends HTMLElement {
     return Boolean(customElements.get("ha-selector"));
   }
 
-  /** A labelled time field for "HH:MM" values: HA's time selector where available, else the browser's input. */
+  /**
+   * A labelled time field for "HH:MM" values: HA's time selector where available, else the browser's input.
+   * @param {string} label
+   * @param {string} value
+   * @param {(value: string) => void} onValue
+   * @returns {{field: any, input: any}} the wrapper to insert and the input element (a custom element or an input)
+   */
   _timeField(label, value, onValue) {
     if (this._useHaSelectors) {
-      const input = document.createElement("ha-selector");
+      // ha-selector is a Home Assistant element with hass/selector/label/value properties, not typed here
+      const input = /** @type {any} */ (document.createElement("ha-selector"));
       input.hass = this._hass;
       input.selector = { time: { no_second: true } };
       input.label = label;
@@ -673,14 +825,20 @@ class Open3eScheduleCard extends HTMLElement {
     return { field: h("label", { class: "field" }, label, input), input };
   }
 
-  /** The mode dropdown of a phase: HA's select selector where available, else the browser's select. */
+  /**
+   * The mode dropdown of a phase: HA's select selector where available, else the browser's select.
+   * @param {[number, string | null][]} modeOptions mode value and its label (null for a mode the integration doesn't list)
+   * @param {number} current
+   * @param {(value: number) => void} onValue
+   * @returns {any} the field element
+   */
   _modeField(modeOptions, current, onValue) {
     const options = modeOptions.map(([value, label]) => ({
       value: String(value),
       label: label ? this._modeText(label) : this._t("modeNumber", { mode: value }),
     }));
     if (this._useHaSelectors) {
-      const input = document.createElement("ha-selector");
+      const input = /** @type {any} */ (document.createElement("ha-selector"));
       input.hass = this._hass;
       input.selector = { select: { options, mode: "dropdown" } };
       input.label = this._t("modeLabel");
@@ -707,6 +865,11 @@ class Open3eScheduleCard extends HTMLElement {
     return h("label", { class: "field mode" }, this._t("modeLabel"), select);
   }
 
+  /**
+   * Open the editor dialog of a day with a draft of its saved phases.
+   * @param {number} index
+   * @returns {Promise<void>}
+   */
   async _openDialog(index) {
     if (this._busy || this._openDay !== null) return;
     const phases = this._savedPhases(index);
@@ -847,6 +1010,11 @@ class Open3eScheduleCard extends HTMLElement {
     refs.error.textContent = this._saveError || result.general;
   }
 
+  /**
+   * @param {DraftPhase} phase
+   * @param {"start" | "stop"} field
+   * @param {string} value HH:MM
+   */
   _onTime(phase, field, value) {
     // 00:00 as an end means the end of the day
     phase[field] = field === "stop" && value === "00:00" ? "24:00" : value;
@@ -854,11 +1022,16 @@ class Open3eScheduleCard extends HTMLElement {
     this._refreshEditor();
   }
 
+  /**
+   * @param {DraftPhase} phase
+   * @param {number} value
+   */
   _onMode(phase, value) {
     phase.mode = value;
     this._refreshEditor();
   }
 
+  /** @param {DraftPhase} phase */
   _deletePhase(phase) {
     this._draft = this._draft.filter((p) => p !== phase);
     this._saveError = "";
@@ -885,6 +1058,10 @@ class Open3eScheduleCard extends HTMLElement {
     this._renderEditor();
   }
 
+  /**
+   * Save the draft for the open day and the days to copy to, one service call per day in sequence.
+   * @returns {Promise<void>}
+   */
   async _save() {
     if (this._busy || this._openDay === null) return;
     const index = this._openDay;
@@ -934,9 +1111,12 @@ customElements.whenDefined("home-assistant").then(() => {
   }
 });
 
-window.customCards = window.customCards || [];
-if (!window.customCards.some((card) => card.type === CARD_TYPE)) {
-  window.customCards.push({
+// The list of cards for the dashboard's card picker; Home Assistant reads it from window
+const customCards = /** @type {{type: string, name: string, description: string, preview: boolean}[]} */ (
+  (/** @type {any} */ (window).customCards ??= [])
+);
+if (!customCards.some((card) => card.type === CARD_TYPE)) {
+  customCards.push({
     type: CARD_TYPE,
     name: "Open3e schedule",
     description: "Shows and edits the weekly time schedule of an Open3e heating circuit or the domestic hot water.",
