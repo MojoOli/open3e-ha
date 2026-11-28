@@ -560,10 +560,10 @@
         "name": "Burner modulation"
       },
       "legionella_protection_start_time": {
-        "name": "Legionella protection start time"
+        "name": "Hygiene program start time"
       },
       "legionella_protection_weekday": {
-        "name": "Legionella protection weekday",
+        "name": "Hygiene program weekday",
         "state": {
           "monday": "Monday",
           "tuesday": "Tuesday",
@@ -575,10 +575,10 @@
         }
       },
       "legionella_protection_last_successful_start_time": {
-        "name": "Legionella protection last successful start time"
+        "name": "Hygiene program last successful start time"
       },
       "legionella_protection_last_successful_weekday": {
-        "name": "Legionella protection last successful weekday",
+        "name": "Hygiene program last successful weekday",
         "state": {
           "monday": "Monday",
           "tuesday": "Tuesday",
@@ -886,7 +886,7 @@
         "name": "Heat recovery"
       },
       "legionella_protection_temperature_setpoint": {
-        "name": "Legionella protection target temperature"
+        "name": "Hygiene program target temperature"
       }
     },
     "binary_sensor": {
