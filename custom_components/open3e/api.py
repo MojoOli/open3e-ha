@@ -706,27 +706,6 @@ class Open3eMqttClient:
         except Exception as exception:
             raise Open3eError(exception)
         
-    async def async_set_legionella_protection_temperature(
-            self,
-            hass: HomeAssistant,
-            feature_id: int,
-            temperature: float,
-            device_id: int
-    ):
-        try:
-            _LOGGER.debug(f"Setting legionella protection temperature to {temperature} of feature ID {feature_id}")
-            await self.__async_publish_command(
-                hass=hass,
-                payload=self.__write_json_payload(
-                    feature_id=feature_id,
-                    data=temperature,
-                    sub_feature="Setpoint",
-                    device_id=device_id
-                )
-            )
-        except Exception as exception:
-            raise Open3eError(exception)
-
     async def async_set_backup_box_discharge_limit_percentage(
             self,
             hass: HomeAssistant,

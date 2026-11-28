@@ -560,10 +560,10 @@
         "name": "Brennermodulation"
       },
       "legionella_protection_start_time": {
-        "name": "Legionellenschutz Startzeit"
+        "name": "Hygienefunktion Startzeit"
       },
       "legionella_protection_weekday": {
-        "name": "Legionellenschutz Wochentag",
+        "name": "Hygienefunktion Wochentag",
         "state": {
           "monday": "Montag",
           "tuesday": "Dienstag",
@@ -575,10 +575,10 @@
         }
       },
       "legionella_protection_last_successful_start_time": {
-        "name": "Legionellenschutz letzte erfolgreiche Startzeit"
+        "name": "Hygienefunktion letzte erfolgreiche Startzeit"
       },
       "legionella_protection_last_successful_weekday": {
-        "name": "Legionellenschutz letzter erfolgreicher Wochentag",
+        "name": "Hygienefunktion letzter erfolgreicher Wochentag",
         "state": {
           "monday": "Montag",
           "tuesday": "Dienstag",
@@ -884,6 +884,9 @@
       },
       "current_ventilation_heat_recovery": {
         "name": "Wärmerückgewinnung"
+      },
+      "legionella_protection_temperature_setpoint": {
+        "name": "Hygienefunktion Zieltemperatur"
       }
     },
     "binary_sensor": {
@@ -1220,9 +1223,6 @@
       },
       "mixer_four_circuit_room_temperature_comfort": {
         "name": "Heizkreis 4 Raumtemperatur Komfort"
-      },
-      "legionella_protection_temperature_setpoint": {
-        "name": "Legionellenschutz Zieltemperatur"
       },
       "circuit_1_heating_curve_slope": {
         "name": "Heizkurve 1 Steigung"

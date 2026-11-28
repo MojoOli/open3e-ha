@@ -884,6 +884,9 @@
       },
       "current_ventilation_heat_recovery": {
         "name": "Heat recovery"
+      },
+      "legionella_protection_temperature_setpoint": {
+        "name": "Legionella protection target temperature"
       }
     },
     "binary_sensor": {
@@ -1220,9 +1223,6 @@
       },
       "mixer_four_circuit_room_temperature_comfort": {
         "name": "Circuit 4 room temperature comfort"
-      },
-      "legionella_protection_temperature_setpoint": {
-        "name": "Legionella protection target temperature"
       },
       "circuit_1_heating_curve_slope": {
         "name": "Heating curve 1 slope"

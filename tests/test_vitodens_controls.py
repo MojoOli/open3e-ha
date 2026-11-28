@@ -252,10 +252,6 @@ class WritePayloadTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(payloads[1]["mode"], "write")
         self.assertEqual(payloads[1]["data"], [[3029, "2"]])
 
-    async def test_legionella_protection_temperature_writes_the_setpoint_subfield(self) -> None:
-        payload = await self._payload(lambda c: c.async_set_legionella_protection_temperature(None, 874, 65.0, 0x680))
-        self.assertEqual(payload["data"][0][0], "874.Setpoint")
-        self.assertEqual(json.loads(payload["data"][0][1]), 65.0)
 
 
 if __name__ == "__main__":
