@@ -257,7 +257,7 @@ class ScheduleDefinitionsTest(unittest.TestCase):
                 ids = [f.id for f in schedule.day_features]
                 self.assertEqual(ids, list(range(ids[0], ids[0] + 7)))
                 self.assertEqual(schedule.poll_data_features, schedule.day_features)
-                self.assertTrue(all(f.refresh_interval == 300 for f in schedule.day_features))
+                self.assertTrue(all(f.refresh_interval == 3600 for f in schedule.day_features))
 
     def test_dids_and_defaults(self) -> None:
         by_key = {s.key: s for s in SCHEDULE_SENSORS}
