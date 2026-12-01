@@ -204,6 +204,8 @@ class Open3eScheduleSensor(Open3eEntity, SensorEntity):
     """Weekly time schedule: the state is the level active right now, the phases of each day are attributes."""
 
     entity_description: Open3eScheduleSensorEntityDescription
+    # Only the active level goes to the recorder; the phases of all seven days would be stored on every change.
+    _unrecorded_attributes = frozenset({"kind", "max_phases", "modes", *WEEKDAYS})
 
     def __init__(
             self,
