@@ -44,7 +44,7 @@
       "message": "Die Phase ab {start} überschneidet sich mit der vorherigen Phase, die um {stop} endet."
     },
     "schedule_invalid_mode": {
-      "message": "\"{value}\" ist kein gültiger Modus, bitte eine Zahl von 0 bis 255 verwenden."
+      "message": "\"{value}\" ist kein gültiger Modus für dieses Zeitprogramm, bitte einen der folgenden Modi verwenden: {modes}."
     }
   },
   "entity": {

@@ -87,54 +87,63 @@ class ParseScheduleDayTest(unittest.TestCase):
 class BuildSchedulePayloadTest(unittest.TestCase):
     def test_round_trip(self) -> None:
         day = parse_schedule_day(SAMPLE)
-        payload = build_schedule_payload(day.as_attribute(), day)
+        payload = build_schedule_payload(ScheduleKind.Circuit, day.as_attribute(), day)
         self.assertEqual(payload, json.loads(SAMPLE))
         self.assertEqual(parse_schedule_day(payload), day)
 
     def test_phases_are_sorted_and_count_matches(self) -> None:
-        payload = build_schedule_payload([phase("17:00", "21:30"), phase("05:30", "09:00", 4)])
+        payload = build_schedule_payload(ScheduleKind.Circuit, [phase("17:00", "21:30"), phase("05:30", "09:00", 4)])
         self.assertEqual(payload["Count"], 2)
         self.assertEqual([p["Start"] for p in payload["Schedules"]], ["05:30", "17:00"])
         self.assertEqual([p["Mode"] for p in payload["Schedules"]], [4, 3])
 
     def test_every_phase_has_the_four_fields(self) -> None:
-        payload = build_schedule_payload([phase("5:30", "09:00")])
+        payload = build_schedule_payload(ScheduleKind.Circuit, [phase("5:30", "09:00")])
         self.assertEqual(
             payload["Schedules"], [{"Start": "05:30", "Stop": "09:00", "Unknown": "0000", "Mode": 3}]
         )
 
     def test_empty_day_is_allowed(self) -> None:
-        self.assertEqual(build_schedule_payload([]), {"Count": 0, "Schedules": []})
+        self.assertEqual(build_schedule_payload(ScheduleKind.Circuit, []), {"Count": 0, "Schedules": []})
 
-    def test_unknown_is_kept_by_index_and_new_phases_get_the_default(self) -> None:
+    def test_unknown_follows_its_phase_and_new_phases_get_the_default(self) -> None:
         current = parse_schedule_day(
             '{"Count": 2, "Schedules": ['
-            '{"Start": "05:30", "Stop": "09:00", "Unknown": "0100", "Mode": 3}, '
-            '{"Start": "17:00", "Stop": "21:30", "Unknown": "0200", "Mode": 3}]}'
+            '{"Start": "05:30", "Stop": "09:00", "Unknown": "AAAA", "Mode": 3}, '
+            '{"Start": "17:00", "Stop": "21:30", "Unknown": "BBBB", "Mode": 3}]}'
         )
         payload = build_schedule_payload(
-            [phase("17:00", "21:30"), phase("05:30", "09:00"), phase("12:00", "13:00")], current
+            ScheduleKind.Circuit,
+            [phase("01:00", "02:00"), phase("05:30", "09:00"), phase("17:00", "21:30")],
+            current
         )
-        self.assertEqual([p["Unknown"] for p in payload["Schedules"]], ["0100", "0200", "0000"])
+        self.assertEqual([p["Unknown"] for p in payload["Schedules"]], ["0000", "AAAA", "BBBB"])
+
+    def test_changed_phase_gets_the_default_unknown(self) -> None:
+        current = parse_schedule_day(
+            '{"Count": 1, "Schedules": [{"Start": "05:30", "Stop": "09:00", "Unknown": "AAAA", "Mode": 3}]}'
+        )
+        payload = build_schedule_payload(ScheduleKind.Circuit, [phase("05:30", "10:00")], current)
+        self.assertEqual(payload["Schedules"][0]["Unknown"], "0000")
 
     def test_stop_may_be_the_end_of_the_day(self) -> None:
-        payload = build_schedule_payload([phase("22:00", "24:00")])
+        payload = build_schedule_payload(ScheduleKind.Circuit, [phase("22:00", "24:00")])
         self.assertEqual(payload["Schedules"][0]["Stop"], "24:00")
 
     def test_adjacent_phases_are_allowed(self) -> None:
-        build_schedule_payload([phase("05:00", "06:00", 4), phase("06:00", "07:00", 3)])
+        build_schedule_payload(ScheduleKind.Circuit, [phase("05:00", "06:00", 4), phase("06:00", "07:00", 3)])
 
     def test_eight_phases_are_the_maximum(self) -> None:
         eight = [phase(f"{hour:02d}:00", f"{hour:02d}:30") for hour in range(MAX_PHASES)]
-        self.assertEqual(build_schedule_payload(eight)["Count"], 8)
+        self.assertEqual(build_schedule_payload(ScheduleKind.Circuit, eight)["Count"], 8)
         with self.assertRaises(ScheduleValidationError) as error:
-            build_schedule_payload([*eight, phase("20:00", "21:00")])
+            build_schedule_payload(ScheduleKind.Circuit, [*eight, phase("20:00", "21:00")])
         self.assertEqual(error.exception.translation_key, "schedule_too_many_phases")
         self.assertEqual(error.exception.placeholders, {"max_phases": "8"})
 
     def assert_invalid(self, phases, key: str) -> None:
         with self.assertRaises(ScheduleValidationError) as error:
-            build_schedule_payload(phases)
+            build_schedule_payload(ScheduleKind.Circuit, phases)
         self.assertEqual(error.exception.translation_key, key)
 
     def test_invalid_times(self) -> None:
@@ -152,6 +161,24 @@ class BuildSchedulePayloadTest(unittest.TestCase):
     def test_overlap(self) -> None:
         self.assert_invalid([phase("05:00", "09:00"), phase("08:50", "10:00")], "schedule_overlap")
         self.assert_invalid([phase("08:00", "09:00"), phase("05:00", "08:10")], "schedule_overlap")
+
+    def test_modes_are_limited_to_the_kind(self) -> None:
+        self.assert_invalid([phase("05:00", "06:00", 99)], "schedule_invalid_mode")
+        self.assert_invalid([phase("05:00", "06:00", 1)], "schedule_invalid_mode")
+        for mode in (2, 3, 4):
+            with self.subTest(mode=mode):
+                build_schedule_payload(ScheduleKind.Circuit, [phase("05:00", "06:00", mode)])
+        with self.assertRaises(ScheduleValidationError):
+            build_schedule_payload(ScheduleKind.DomesticHotWater, [phase("05:00", "06:00", 4)])
+
+    def test_modes_of_the_current_day_survive_a_round_trip(self) -> None:
+        current = parse_schedule_day(
+            '{"Count": 1, "Schedules": [{"Start": "05:30", "Stop": "09:00", "Unknown": "0000", "Mode": 7}]}'
+        )
+        payload = build_schedule_payload(
+            ScheduleKind.Circuit, [phase("05:30", "09:00", 7), phase("12:00", "13:00", 7)], current
+        )
+        self.assertEqual([p["Mode"] for p in payload["Schedules"]], [7, 7])
 
     def test_invalid_mode(self) -> None:
         for mode in (-1, 256, "3", 3.0, None, True):
@@ -248,7 +275,7 @@ class ScheduleDefinitionsTest(unittest.TestCase):
 class ScheduleWritePayloadTest(unittest.IsolatedAsyncioTestCase):
     async def test_the_whole_did_is_written_as_json(self) -> None:
         client = Open3eMqttClient(mqtt_topic="open3e", mqtt_cmd="open3e/cmnd")
-        payload = build_schedule_payload([phase("05:30", "09:00")], parse_schedule_day(SAMPLE))
+        payload = build_schedule_payload(ScheduleKind.Circuit, [phase("05:30", "09:00")], parse_schedule_day(SAMPLE))
         with patch("custom_components.open3e.api.mqtt.async_publish", new=AsyncMock()) as publish:
             await client.async_set_schedule(None, 691, payload, 0x680)
 

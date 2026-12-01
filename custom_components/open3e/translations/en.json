@@ -44,7 +44,7 @@
       "message": "The phase at {start} overlaps the previous phase, which ends at {stop}."
     },
     "schedule_invalid_mode": {
-      "message": "\"{value}\" is not a valid mode, use a number from 0 to 255."
+      "message": "\"{value}\" is not a valid mode for this schedule, use one of: {modes}."
     }
   },
   "entity": {

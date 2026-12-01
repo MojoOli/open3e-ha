@@ -157,16 +157,26 @@ def parse_schedule_day(data: Any) -> ScheduleDay | None:
         return None
 
 
-def build_schedule_payload(phases: Any, current: ScheduleDay | None = None) -> dict[str, Any]:
+def build_schedule_payload(
+        kind: ScheduleKind,
+        phases: Any,
+        current: ScheduleDay | None = None
+) -> dict[str, Any]:
     """Validate ``phases`` (a list of ``{start, stop, mode}``) and build the payload to write for one weekday.
 
-    The phases are sorted by start. The ``Unknown`` field of the phase at the same index in ``current`` is kept,
-    new phases get ``0000``. Raises ScheduleValidationError.
+    Allowed modes are the labelled ones of ``kind`` and those ``current`` already contains, so a mode without a
+    label survives a round trip but no arbitrary byte reaches the device. The phases are sorted by start. A phase
+    keeps the ``Unknown`` field of the phase in ``current`` with the same start and stop, other phases get ``0000``.
+    Raises ScheduleValidationError.
     """
     if not isinstance(phases, (list, tuple)):
         raise ScheduleValidationError("schedule_invalid_phase")
     if len(phases) > MAX_PHASES:
         raise ScheduleValidationError("schedule_too_many_phases", max_phases=MAX_PHASES)
+
+    allowed_modes = set(MODE_LABELS[kind])
+    if current is not None:
+        allowed_modes.update(phase.mode for phase in current.phases)
 
     checked: list[tuple[int, int, int]] = []
     for phase in phases:
@@ -182,8 +192,10 @@ def build_schedule_payload(phases: Any, current: ScheduleDay | None = None) -> d
             raise ScheduleValidationError("schedule_invalid_range", start=format_minutes(start),
                                           stop=format_minutes(stop))
         mode = phase["mode"]
-        if isinstance(mode, bool) or not isinstance(mode, int) or not 0 <= mode <= 255:
-            raise ScheduleValidationError("schedule_invalid_mode", value=mode)
+        if isinstance(mode, bool) or not isinstance(mode, int) or mode not in allowed_modes:
+            raise ScheduleValidationError(
+                "schedule_invalid_mode", value=mode, modes=", ".join(str(m) for m in sorted(allowed_modes))
+            )
         checked.append((start, stop, mode))
 
     checked.sort(key=lambda item: item[0])
@@ -192,17 +204,20 @@ def build_schedule_payload(phases: Any, current: ScheduleDay | None = None) -> d
             raise ScheduleValidationError("schedule_overlap", start=format_minutes(start),
                                           stop=format_minutes(previous_stop))
 
-    known_unknowns = current.unknowns if current is not None else ()
+    known_unknowns: dict[tuple[str, str], str] = {}
+    if current is not None:
+        for phase, unknown in zip(current.phases, current.unknowns):
+            known_unknowns.setdefault((phase.start, phase.stop), unknown)
     return {
         "Count": len(checked),
         "Schedules": [
             {
                 "Start": format_minutes(start),
                 "Stop": format_minutes(stop),
-                "Unknown": known_unknowns[index] if index < len(known_unknowns) else DEFAULT_UNKNOWN,
+                "Unknown": known_unknowns.get((format_minutes(start), format_minutes(stop)), DEFAULT_UNKNOWN),
                 "Mode": mode,
             }
-            for index, (start, stop, mode) in enumerate(checked)
+            for start, stop, mode in checked
         ],
     }
 

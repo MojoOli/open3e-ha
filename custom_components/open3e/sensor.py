@@ -265,7 +265,7 @@ class Open3eScheduleSensor(Open3eEntity, SensorEntity):
                 translation_placeholders={"day": day},
             )
         try:
-            payload = build_schedule_payload(phases, current)
+            payload = build_schedule_payload(self.entity_description.schedule_kind, phases, current)
         except ScheduleValidationError as error:
             raise ServiceValidationError(
                 translation_domain=DOMAIN,
