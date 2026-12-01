@@ -165,12 +165,14 @@ const STYLE = css`
     outline: 2px solid var(--primary-color); outline-offset: 1px;
   }
   dialog {
-    padding: 0; border: 0; border-radius: 16px; width: min(560px, calc(100vw - 32px));
-    max-height: calc(100dvh - 32px); color: var(--primary-text-color);
+    /* As wide as a phase in one line needs, if the screen has room for it; the other parts don't widen it. */
+    padding: 0; border: 0; border-radius: 16px; width: fit-content; min-width: min(560px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); color: var(--primary-text-color);
     background: var(--ha-card-background, var(--card-background-color, #fff));
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     &[open] { display: flex; flex-direction: column; }
     &::backdrop { background: rgba(0, 0, 0, 0.45); }
+    .dialog-header, .dialog-footer, .editor > :not(.phases), .phase-error { contain: inline-size; }
     @media (max-width: 600px) {
       width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0;
     }
@@ -218,8 +220,13 @@ const STYLE = css`
   }
   .field {
     display: grid; gap: 2px; font-size: 12px; color: var(--secondary-text-color); flex: 1 1 110px; min-width: 0;
-    &.mode { flex: 2 1 150px; }
+    /* Mode takes (nearly) all free space of its line; Start and End only share a line's space without it */
+    &.mode { flex: 1000 1 auto; }
     &.selector { color: var(--primary-text-color); }
+    /* As wide as its content (a 12-hour time has an AM/PM selector), never narrower: End wraps where both don't fit */
+    &.time { flex: 1 0 auto; justify-items: start; }
+    /* Start and End keep their inputs at the outer edges when the fields are wider than the inputs */
+    &.time + &.time { justify-items: end; }
   }
   input, select {
     font: inherit; font-size: 16px; min-height: 44px; width: 100%; padding: 0 8px;
@@ -249,8 +256,10 @@ const STYLE = css`
   }
   .phase-error { flex: 1 0 100%; font-size: 12px; color: var(--error-color, #db4437); }
   .copy {
-    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center;
     .label { font-size: 14px; color: var(--secondary-text-color); margin-right: 4px; }
+    /* The days move below the label as a whole first, and only then wrap among themselves */
+    .days { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; min-width: 0; }
   }
   .error {
     font-size: 14px; color: var(--error-color, #db4437);
@@ -813,7 +822,7 @@ class Open3eScheduleCard extends LitBase {
    */
   #timeField(label, value, invalid, onValue) {
     if (this._useHaSelectors) {
-      return html`<div class="field selector">
+      return html`<div class="field time selector">
         <ha-selector .hass=${this.hass} .selector=${TIME_SELECTOR} .label=${label} .required=${true}
           .value=${`${value}:00`} aria-invalid=${String(invalid)}
           @value-changed=${(/** @type {CustomEvent} */ event) =>
@@ -822,7 +831,7 @@ class Open3eScheduleCard extends LitBase {
       </div>`;
     }
     // While typing, a half-entered time reads as "": only a committed change may clear the draft
-    return html`<label class="field">${label}<input type="time" step="600" required .value=${value}
+    return html`<label class="field time">${label}<input type="time" step="600" required .value=${value}
       aria-invalid=${String(invalid)}
       @change=${(/** @type {any} */ event) => onValue(event.target.value)}
       @input=${(/** @type {any} */ event) => event.target.value && onValue(event.target.value)} /></label>`;
@@ -940,14 +949,16 @@ class Open3eScheduleCard extends LitBase {
             @click=${() => this.#addPhase()}>+ ${this.#t("addPhase")}</button>
           <div class="copy" role="group" aria-label=${this.#t("copyTo")}>
             <span class="label">${this.#t("copyTo")}</span>
-            ${DAY_KEYS.map((_, other) =>
-              other === index
-                ? nothing
-                : html`<button type="button" class="chip" aria-pressed=${String(this._copyTo.has(other))}
-                    title=${this.#dayName(other)} ?disabled=${this._busy} @click=${() => this.#toggleCopy(other)}>
-                    ${this.#dayName(other, "short")}
-                  </button>`,
-            )}
+            <div class="days">
+              ${DAY_KEYS.map((_, other) =>
+                other === index
+                  ? nothing
+                  : html`<button type="button" class="chip" aria-pressed=${String(this._copyTo.has(other))}
+                      title=${this.#dayName(other)} ?disabled=${this._busy} @click=${() => this.#toggleCopy(other)}>
+                      ${this.#dayName(other, "short")}
+                    </button>`,
+              )}
+            </div>
           </div>
           <div class="error" role="alert" ?hidden=${!(this._saveError || result.general)}>
             ${this._saveError || result.general}
