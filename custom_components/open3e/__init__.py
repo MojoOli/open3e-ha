@@ -11,16 +11,18 @@ import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.frontend import add_extra_js_url, remove_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.components.lovelace.const import LOVELACE_DATA
 from homeassistant.components.lovelace.resources import ResourceStorageCollection
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.device_registry import DeviceEntry
 from homeassistant.loader import async_get_integration
 from homeassistant.util import slugify
+from homeassistant.util.hass_dict import HassKey
 
 if TYPE_CHECKING:
     from homeassistant.core import Event, HomeAssistant
@@ -52,28 +54,64 @@ FRONTEND_PATH = f"/{DOMAIN}_static"
 FRONTEND_DIR = Path(__file__).parent / "frontend"
 FRONTEND_URL = f"{FRONTEND_PATH}/open3e-schedule-card.js"
 
+SCHEDULE_CARD_ENTRIES: HassKey[set[str]] = HassKey(f"{DOMAIN}_schedule_card_entries")
+"""The config entries whose devices have schedule sensors, so they need the schedule card."""
+
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Serve the schedule card and load it in every dashboard.
+    """Serve the schedule card. It is added to the dashboards by the config entries that have schedules.
 
-    Runs once per Home Assistant start, not on a reload of the config entry, so the card is registered only once.
+    Runs once per Home Assistant start, not on a reload of a config entry.
     """
-    integration = await async_get_integration(hass, DOMAIN)
     await hass.http.async_register_static_paths(
         [StaticPathConfig(FRONTEND_PATH, str(FRONTEND_DIR), cache_headers=False)]
     )
-    # The version in the URL makes browsers fetch a new card after an update.
-    await _async_register_card(hass, f"{FRONTEND_URL}?v={integration.version}")
+    hass.data.setdefault(SCHEDULE_CARD_ENTRIES, set())
 
     return True
 
 
-async def _async_register_card(hass: HomeAssistant, url: str) -> None:
+async def _async_update_card_registration(hass: HomeAssistant, entry: Open3eDataConfigEntry) -> None:
+    """Add the schedule card to the dashboards if ``entry`` has schedule sensors, else remove it once no other loaded
+    entry needs it.
+
+    While Home Assistant starts, entries that are still loading may have schedules, so the card is only removed when
+    all other entries are loaded. The card is still served either way.
+    """
+    # Imported here: util imports this package for the coordinator type.
+    from .definitions.schedule_sensors import SCHEDULE_SENSORS
+    from .util import map_devices_to_entities
+
+    entries = hass.data.setdefault(SCHEDULE_CARD_ENTRIES, set())
+    if map_devices_to_entities(entry.runtime_data.coordinator, SCHEDULE_SENSORS):
+        entries.add(entry.entry_id)
+        await _async_register_card(hass)
+        return
+
+    entries.discard(entry.entry_id)
+    others = [other for other in hass.config_entries.async_entries(DOMAIN) if other.entry_id != entry.entry_id]
+    if not entries and all(other.state is ConfigEntryState.LOADED for other in others):
+        await _async_unregister_card(hass)
+
+
+async def _async_register_card(hass: HomeAssistant) -> None:
     """Add the card as a dashboard resource, or as an extra frontend module where resources come from YAML.
 
     A resource is loaded once the frontend has started and also reaches Cast devices, which ignore extra modules.
-    An existing resource of an older version is updated instead of adding a second one.
+    An existing resource of an older version is updated instead of adding a second one. These are Lovelace
+    internals, so a failure is only logged and never stops the integration from loading.
     """
+    try:
+        integration = await async_get_integration(hass, DOMAIN)
+        # The version in the URL makes browsers fetch a new card after an update.
+        await _async_add_card_resource(hass, f"{FRONTEND_URL}?v={integration.version}")
+    except Exception:  # noqa: BLE001 - Lovelace internals may change in any release
+        _LOGGER.warning("Could not add the schedule card to the dashboards, add %s as a resource by hand",
+                        FRONTEND_URL, exc_info=True)
+
+
+async def _async_add_card_resource(hass: HomeAssistant, url: str) -> None:
+    """Add or update the card's dashboard resource, see ``_async_register_card``."""
     resources = hass.data[LOVELACE_DATA].resources
     if not isinstance(resources, ResourceStorageCollection):
         add_extra_js_url(hass, url)
@@ -92,15 +130,20 @@ async def _async_register_card(hass: HomeAssistant, url: str) -> None:
 
 
 async def _async_unregister_card(hass: HomeAssistant) -> None:
-    """Remove the card's dashboard resource again."""
-    resources = hass.data[LOVELACE_DATA].resources
-    if not isinstance(resources, ResourceStorageCollection):
-        return
+    """Remove the card from the dashboards again. A failure is only logged, see ``_async_register_card``."""
+    try:
+        resources = hass.data[LOVELACE_DATA].resources
+        if not isinstance(resources, ResourceStorageCollection):
+            integration = await async_get_integration(hass, DOMAIN)
+            remove_extra_js_url(hass, f"{FRONTEND_URL}?v={integration.version}")
+            return
 
-    await resources.async_get_info()
-    for item in resources.async_items():
-        if item["url"].split("?")[0] == FRONTEND_URL:
-            await resources.async_delete_item(item["id"])
+        await resources.async_get_info()
+        for item in resources.async_items():
+            if item["url"].split("?")[0] == FRONTEND_URL:
+                await resources.async_delete_item(item["id"])
+    except Exception:  # noqa: BLE001 - Lovelace internals may change in any release
+        _LOGGER.warning("Could not remove the schedule card from the dashboards", exc_info=True)
 
 
 async def async_setup_entry(
@@ -127,6 +170,7 @@ async def async_setup_entry(
     await coordinator.async_config_entry_first_refresh()
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    await _async_update_card_registration(hass, entry)
 
     @callback
     def _handle_ha_stop(_: Event) -> None:
@@ -159,8 +203,10 @@ async def async_remove_entry(
         hass: HomeAssistant,
         entry: Open3eDataConfigEntry,
 ) -> None:
-    """Remove the schedule card's dashboard resource together with the last config entry."""
-    if not any(other.entry_id != entry.entry_id for other in hass.config_entries.async_entries(DOMAIN)):
+    """Remove the schedule card from the dashboards once no remaining config entry has schedules."""
+    entries = hass.data.setdefault(SCHEDULE_CARD_ENTRIES, set())
+    entries.discard(entry.entry_id)
+    if not entries:
         await _async_unregister_card(hass)
 
 

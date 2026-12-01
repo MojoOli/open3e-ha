@@ -45,8 +45,8 @@ There are various ways to run the Open3e server that communicates with this inte
 
 The time schedules of a Vitodens (domestic hot water, its circulation and the heating circuits) are sensors whose
 attributes hold the phases of every weekday. The integration ships a Lovelace card that shows them as a 24 hour bar per
-day and edits them: tap a day, change the phases, optionally copy them to other days and save. The integration adds the
-card to the dashboard resources itself (and removes it again with the integration), add it to a dashboard with:
+day and edits them: tap a day, change the phases, optionally copy them to other days and save. As long as a device
+with schedules is set up, the integration adds the card to the dashboard resources itself, add it to a dashboard with:
 
 ```yaml
 type: custom:open3e-schedule-card
