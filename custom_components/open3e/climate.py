@@ -72,7 +72,6 @@ class Open3eClimate(Open3eEntity, ClimateEntity):
                 | ClimateEntityFeature.TURN_OFF
                 | ClimateEntityFeature.TURN_ON
         )
-        self._attr_temperature_unit = UnitOfTemperature.CELSIUS
         self._attr_min_temp = VIESSMANN_TEMP_HEATING_MIN
         self._attr_max_temp = VIESSMANN_TEMP_HEATING_MAX
         self._attr_target_temperature_step = PRECISION_WHOLE
@@ -93,7 +92,12 @@ class Open3eClimate(Open3eEntity, ClimateEntity):
         return self.__current_flow_temperature is not None and self.__current_flow_temperature > VIESSMANN_UNAVAILABLE_VALUE
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_temperature_unit(self) -> str:
+        """Return the unit the temperatures are reported in."""
+        return UnitOfTemperature.CELSIUS
+
+    @property
+    def native_current_temperature(self) -> float | None:
         """Return the current temperature."""
         if self.__current_room_temperature is not None and self.__current_room_temperature > -100:
             return self.__current_room_temperature
@@ -114,11 +118,8 @@ class Open3eClimate(Open3eEntity, ClimateEntity):
         return self._attr_hvac_mode == HVACMode.COOL
 
     @property
-    def target_temperature(self) -> str | None:
-        """Return the current preset mode, e.g., home, away, temp.
-
-        Requires ClimateEntityFeature.PRESET_MODE.
-        """
+    def native_target_temperature(self) -> float | None:
+        """Return the target temperature of the active program."""
         if self.__current_program is None:
             return None
 
@@ -132,6 +133,12 @@ class Open3eClimate(Open3eEntity, ClimateEntity):
             return None
 
         return self.__heating_programs[self.__current_program.map_to_api_heating()]
+
+    # HA 2026.11 renamed the temperature API to native_*, the old names stop working in 2027.11.
+    # Providing both keeps older HA versions working and newer ones free of deprecation warnings.
+    temperature_unit = native_temperature_unit
+    current_temperature = native_current_temperature
+    target_temperature = native_target_temperature
 
     def set_preset_mode(self, preset_mode: str) -> None:
         """Setting the preset mode is not possible."""

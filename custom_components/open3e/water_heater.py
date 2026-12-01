@@ -49,6 +49,10 @@ class Open3eWaterHeater(Open3eEntity, WaterHeaterEntity):
 
     __currently_on: bool
     __current_efficiency_mode: int
+    __current_temperature: float | None
+    __target_temperature: float | None
+    __target_temperature_high: float | None
+    __target_temperature_low: float | None
 
     def __init__(
             self,
@@ -68,22 +72,58 @@ class Open3eWaterHeater(Open3eEntity, WaterHeaterEntity):
                 WaterHeaterEntityFeature.TARGET_TEMPERATURE
                 | WaterHeaterEntityFeature.OPERATION_MODE
         )
-        self._attr_temperature_unit = UnitOfTemperature.CELSIUS
         self._attr_min_temp = VIESSMANN_TEMP_DHW_MIN
         self._attr_max_temp = VIESSMANN_TEMP_DHW_MAX
 
         self.__currently_on = True
         self.__current_efficiency_mode = 0
+        self.__current_temperature = None
+        self.__target_temperature = None
+        self.__target_temperature_high = None
+        self.__target_temperature_low = None
 
     @property
     def available(self):
         """Return True if entity has a target and current temperature and they are higher than -3276.8"""
         return (
-                self.target_temperature is not None and
-                self.target_temperature > VIESSMANN_UNAVAILABLE_VALUE and
-                self.current_temperature is not None and
-                self.current_temperature > VIESSMANN_UNAVAILABLE_VALUE
+                self.__target_temperature is not None and
+                self.__target_temperature > VIESSMANN_UNAVAILABLE_VALUE and
+                self.__current_temperature is not None and
+                self.__current_temperature > VIESSMANN_UNAVAILABLE_VALUE
         )
+
+    @property
+    def native_temperature_unit(self) -> str:
+        """Return the unit the temperatures are reported in."""
+        return UnitOfTemperature.CELSIUS
+
+    @property
+    def native_current_temperature(self) -> float | None:
+        """Return the current hot water temperature."""
+        return self.__current_temperature
+
+    @property
+    def native_target_temperature(self) -> float | None:
+        """Return the hot water target temperature."""
+        return self.__target_temperature
+
+    @property
+    def native_target_temperature_high(self) -> float | None:
+        """Return the maximum hot water temperature."""
+        return self.__target_temperature_high
+
+    @property
+    def native_target_temperature_low(self) -> float | None:
+        """Return the minimum hot water temperature."""
+        return self.__target_temperature_low
+
+    # HA 2026.11 renamed the temperature API to native_*, the old names stop working in 2027.11.
+    # Providing both keeps older HA versions working and newer ones free of deprecation warnings.
+    temperature_unit = native_temperature_unit
+    current_temperature = native_current_temperature
+    target_temperature = native_target_temperature
+    target_temperature_high = native_target_temperature_high
+    target_temperature_low = native_target_temperature_low
 
     async def async_on_data(self, feature_id: int):
         """Handle updated data from MQTT."""
@@ -91,12 +131,12 @@ class Open3eWaterHeater(Open3eEntity, WaterHeaterEntity):
             case self.entity_description.temperature_feature.id:
                 temperature_state = json_loads(self.data[feature_id])
 
-                self._attr_current_temperature = float(temperature_state["Actual"])
-                self._attr_target_temperature_high = float(temperature_state["Maximum"])
-                self._attr_target_temperature_low = float(temperature_state["Minimum"])
+                self.__current_temperature = float(temperature_state["Actual"])
+                self.__target_temperature_high = float(temperature_state["Maximum"])
+                self.__target_temperature_low = float(temperature_state["Minimum"])
 
             case self.entity_description.temperature_target_feature.id:
-                self._attr_target_temperature = float(self.data[feature_id])
+                self.__target_temperature = float(self.data[feature_id])
 
             case self.entity_description.state_feature.id:
                 state_data = json_loads(self.data[feature_id])["State"]
