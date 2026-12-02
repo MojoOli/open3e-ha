@@ -40,3 +40,19 @@ There are various ways to run the Open3e server that communicates with this inte
 - Automatic data refreshing
 - Varies data refreshing interval based on integration and enabled entities
 - German & English language support
+
+## Schedule card
+
+The time schedules of a Vitodens (domestic hot water, its circulation and the heating circuits) are sensors whose
+attributes hold the phases of every weekday. The integration ships a Lovelace card that shows them as a 24 hour bar per
+day and edits them: tap a day, change the phases, optionally copy them to other days and save. As long as a device
+with schedules is set up, the integration adds the card to the dashboard resources itself, add it to a dashboard with:
+
+```yaml
+type: custom:open3e-schedule-card
+entity: sensor.<device>_circuit_1_schedule
+title: Heating circuit 1 # optional
+```
+
+Outside of all phases the reduced level applies for heating circuits and off for the domestic hot water. The same
+change is available as the `open3e.set_schedule` action. The circulation schedule is disabled by default.

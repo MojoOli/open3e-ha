@@ -21,6 +21,30 @@
     },
     "unavailable": {
       "message": "The Open3e server is unavailable."
+    },
+    "schedule_unsupported_entity": {
+      "message": "{entity_id} is not a schedule."
+    },
+    "schedule_day_unknown": {
+      "message": "The schedule of {day} has not been received from the Open3e server yet, try again in a moment."
+    },
+    "schedule_too_many_phases": {
+      "message": "A day can have at most {max_phases} phases."
+    },
+    "schedule_invalid_phase": {
+      "message": "Every phase needs a start, a stop and a mode."
+    },
+    "schedule_invalid_time": {
+      "message": "\"{value}\" is not a valid time, use HH:MM."
+    },
+    "schedule_invalid_range": {
+      "message": "A phase must end after it starts ({start} to {stop})."
+    },
+    "schedule_overlap": {
+      "message": "The phase at {start} overlaps the previous phase, which ends at {stop}."
+    },
+    "schedule_invalid_mode": {
+      "message": "\"{value}\" is not a valid mode for this schedule, use one of: {modes}."
     }
   },
   "entity": {
@@ -943,6 +967,72 @@
       },
       "legionella_protection_temperature_setpoint": {
         "name": "Hygiene program target temperature"
+      },
+      "domestic_hot_water_schedule": {
+        "name": "Domestic hot water schedule",
+        "state": {
+          "reduced": "Reduced",
+          "normal": "Normal",
+          "comfort": "Comfort",
+          "off": "Off",
+          "on": "On",
+          "other": "Other"
+        }
+      },
+      "domestic_hot_water_circulation_schedule": {
+        "name": "Domestic hot water circulation schedule",
+        "state": {
+          "reduced": "Reduced",
+          "normal": "Normal",
+          "comfort": "Comfort",
+          "off": "Off",
+          "on": "On",
+          "other": "Other"
+        }
+      },
+      "circuit_1_schedule": {
+        "name": "Heating circuit 1 schedule",
+        "state": {
+          "reduced": "Reduced",
+          "normal": "Normal",
+          "comfort": "Comfort",
+          "off": "Off",
+          "on": "On",
+          "other": "Other"
+        }
+      },
+      "circuit_2_schedule": {
+        "name": "Heating circuit 2 schedule",
+        "state": {
+          "reduced": "Reduced",
+          "normal": "Normal",
+          "comfort": "Comfort",
+          "off": "Off",
+          "on": "On",
+          "other": "Other"
+        }
+      },
+      "circuit_3_schedule": {
+        "name": "Heating circuit 3 schedule",
+        "state": {
+          "reduced": "Reduced",
+          "normal": "Normal",
+          "comfort": "Comfort",
+          "off": "Off",
+          "on": "On",
+          "other": "Other"
+        }
+      },
+      "circuit_4_schedule": {
+        "name": "Heating circuit 4 schedule",
+        "state": {
+          "reduced": "Reduced",
+          "normal": "Normal",
+          "comfort": "Comfort",
+          "off": "Off",
+          "on": "On",
+          "other": "Other"
+        }
       }
     },
     "binary_sensor": {
@@ -1460,6 +1550,35 @@
     "time": {
       "legionella_protection_start": {
         "name": "Hygiene program start"
+      }
+    }
+  },
+  "services": {
+    "set_schedule": {
+      "name": "Set schedule",
+      "description": "Replaces the phases of one weekday of a schedule. Times outside of all phases use the default level of the schedule.",
+      "fields": {
+        "day": {
+          "name": "Day",
+          "description": "The weekday to change."
+        },
+        "phases": {
+          "name": "Phases",
+          "description": "The phases of the day (at most 8, not overlapping), each with start and stop as HH:MM (stop may be 24:00) and the mode as number."
+        }
+      }
+    }
+  },
+  "selector": {
+    "weekday": {
+      "options": {
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday",
+        "sunday": "Sunday"
       }
     }
   }
