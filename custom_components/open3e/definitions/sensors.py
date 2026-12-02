@@ -37,7 +37,7 @@ from .subfeatures.refrigeration_circuit_mode import (
     RefrigerationCircuitOperationMode,
     get_refrigeration_circuit_mode,
 )
-from .subfeatures.sensor_status import SensorStatus, get_sensor_status
+from .subfeatures.sensor_status import SensorStatus, get_sensor_status, get_actual_without_sensor_error
 from .subfeatures.smart_grid_feature_selection import (
     SmartGridFeatureSelection,
     get_smart_grid_feature_selection,
@@ -465,6 +465,8 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.TEMPERATURE,
         key="flue_gas_temperature_sensor",
         translation_key="flue_gas_temperature_sensor",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
         data_retriever=SensorDataRetriever.ACTUAL,
@@ -478,7 +480,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         entity_registry_enabled_default=False,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
-        data_retriever=SensorDataRetriever.ACTUAL,
+        data_retriever=get_actual_without_sensor_error,
         required_capabilities=[Capability.Circuit1],
         required_device=Open3eDevices.Vitodens
     ),
@@ -490,7 +492,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         entity_registry_enabled_default=False,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
-        data_retriever=SensorDataRetriever.ACTUAL,
+        data_retriever=get_actual_without_sensor_error,
         required_capabilities=[Capability.Circuit2],
         required_device=Open3eDevices.Vitodens
     ),
@@ -502,7 +504,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         entity_registry_enabled_default=False,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
-        data_retriever=SensorDataRetriever.ACTUAL,
+        data_retriever=get_actual_without_sensor_error,
         required_capabilities=[Capability.Circuit3],
         required_device=Open3eDevices.Vitodens
     ),
@@ -514,7 +516,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         entity_registry_enabled_default=False,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
-        data_retriever=SensorDataRetriever.ACTUAL,
+        data_retriever=get_actual_without_sensor_error,
         required_capabilities=[Capability.Circuit4],
         required_device=Open3eDevices.Vitodens
     ),
@@ -534,6 +536,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.TEMPERATURE,
         key="flow_temperature_target_setpoint",
         translation_key="flow_temperature_target_setpoint",
+        entity_registry_enabled_default=False,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
         data_retriever=SensorDataRetriever.RAW,
@@ -548,6 +551,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         key="flow_circuit_1_supply_temp_setpoint",
         translation_key="flow_circuit_1_supply_temp_setpoint",
+        entity_registry_enabled_default=False,
         data_retriever=SensorDataRetriever.RAW,
         required_capabilities=[Capability.Circuit1],
         required_device=Open3eDevices.Vitodens
@@ -561,6 +565,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         key="mixer_one_circuit_current_temperature_setpoint",
         translation_key="mixer_one_circuit_current_temperature_setpoint",
+        entity_registry_enabled_default=False,
         data_retriever=SensorDataRetriever.RAW,
         required_capabilities=[Capability.Circuit1],
         required_device=Open3eDevices.Vitodens
@@ -574,6 +579,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         key="flow_temperature_circuit1_minimum",
         translation_key="flow_temperature_circuit1_minimum",
+        entity_registry_enabled_default=False,
         icon="mdi:thermometer-chevron-down",
         data_retriever=SensorDataRetriever.MINIMUM,
         required_capabilities=[Capability.Circuit1],
@@ -586,6 +592,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         key="flow_temperature_circuit1_maximum",
         translation_key="flow_temperature_circuit1_maximum",
+        entity_registry_enabled_default=False,
         icon="mdi:thermometer-chevron-up",
         data_retriever=SensorDataRetriever.MAXIMUM,
         required_capabilities=[Capability.Circuit1],
@@ -626,6 +633,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         key="mixer_one_circuit_summer_saving_temperature",
         translation_key="mixer_one_circuit_summer_saving_temperature",
+        entity_registry_enabled_default=False,
         icon="mdi:weather-sunny",
         data_retriever=lambda data: float(json_loads(data)["Temperature"]),
         required_capabilities=[Capability.Circuit1],
@@ -670,7 +678,6 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
     Open3eSensorEntityDescription(
         poll_data_features=[Features.Time.Time],
         entity_category=EntityCategory.DIAGNOSTIC,
-        device_class=SensorDeviceClass.DATE,
         key="vitodens_device_time",
         translation_key="vitodens_device_time",
         icon="mdi:clock",
@@ -683,6 +690,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.DURATION,
         key="heat_engine_statistical_operating_hours",
         translation_key="heat_engine_statistical_operating_hours",
+        entity_category=EntityCategory.DIAGNOSTIC,
         native_unit_of_measurement=UnitOfTime.HOURS,
         state_class=SensorStateClass.TOTAL_INCREASING,
         data_retriever=lambda data: int(json_loads(data)["OperatingHours"]),
@@ -693,14 +701,35 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.DURATION,
         key="heat_engine_statistical_burner_hours",
         translation_key="heat_engine_statistical_burner_hours",
+        entity_category=EntityCategory.DIAGNOSTIC,
         native_unit_of_measurement=UnitOfTime.HOURS,
         state_class=SensorStateClass.TOTAL_INCREASING,
         data_retriever=lambda data: int(json_loads(data)["BurnerHours"]),
         required_device=Open3eDevices.Vitodens
     ),
     Open3eSensorEntityDescription(
+        poll_data_features=[Features.Time.HeatEngineStatistical],
+        icon="mdi:counter",
+        key="heat_engine_statistical_burner_starts",
+        translation_key="heat_engine_statistical_burner_starts",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        data_retriever=lambda data: int(json_loads(data)["BurnerStarts"]),
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.Power.ModulationCurrentValue],
+        icon="mdi:fire",
+        key="burner_modulation",
+        translation_key="burner_modulation",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        data_retriever=SensorDataRetriever.RAW,
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
         poll_data_features=[Features.Time.LegionellaProtectionStartTime],
-        device_class=SensorDeviceClass.DATE,
         key="legionella_protection_start_time",
         translation_key="legionella_protection_start_time",
         entity_registry_enabled_default=False,
@@ -765,6 +794,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         icon="mdi:water-sync",
         key="domestic_hot_water_operation_state_text",
         translation_key="domestic_hot_water_operation_state_text",
+        entity_registry_enabled_default=False,
         data_retriever=get_domestic_hot_water_operation_state,
         options=[mode for mode in DomesticHotWaterOperationState],
         required_device=Open3eDevices.Vitodens

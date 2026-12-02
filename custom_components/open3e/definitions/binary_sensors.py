@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from typing import Callable, Any
 
 from homeassistant.components.binary_sensor import BinarySensorEntityDescription, BinarySensorDeviceClass
+from homeassistant.const import EntityCategory
 from homeassistant.util.json import json_loads
 
 from .devices import Open3eDevices
@@ -68,6 +69,7 @@ BINARY_SENSORS: tuple[Open3eBinarySensorEntityDescription, ...] = (
         icon="mdi:water-sync",
         key="central_heating_pump",
         translation_key="central_heating_pump",
+        entity_category=EntityCategory.DIAGNOSTIC,
         data_transform=BinarySensorDataTransform.STATE,
         required_device=Open3eDevices.Vitodens
     ),
@@ -95,6 +97,7 @@ BINARY_SENSORS: tuple[Open3eBinarySensorEntityDescription, ...] = (
         icon="mdi:bacteria-outline",
         key="legionella_protection_activation",
         translation_key="legionella_protection_activation",
+        entity_registry_enabled_default=False,
         data_transform=BinarySensorDataTransform.MODE,
         required_device=Open3eDevices.Vitodens
     ),
@@ -124,6 +127,7 @@ BINARY_SENSORS: tuple[Open3eBinarySensorEntityDescription, ...] = (
         icon="mdi:weather-sunny",
         key="mixer_one_circuit_summer_saving",
         translation_key="mixer_one_circuit_summer_saving",
+        entity_registry_enabled_default=False,
         data_transform=lambda data: int(json_loads(data)["State"]) > 0,
         required_capabilities=[Capability.Circuit1],
         required_device=Open3eDevices.Vitodens

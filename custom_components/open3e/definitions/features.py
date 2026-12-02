@@ -171,6 +171,9 @@ class Features:
         MaxElectricalHeater = Feature(id=2626, refresh_interval=5)
         Grid = Feature(id=1603, refresh_interval=5)
 
+        # Vitodens
+        ModulationCurrentValue = Feature(id=526, refresh_interval=30)
+
     class State:
         HvacCircuit1 = Feature(id=1415, refresh_interval=30)
         HvacCircuit2 = Feature(id=1416, refresh_interval=30)
