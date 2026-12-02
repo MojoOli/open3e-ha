@@ -3,11 +3,13 @@ from typing import Awaitable, Any
 
 from collections.abc import Callable
 from homeassistant.components.switch import SwitchEntityDescription, SwitchDeviceClass
+from homeassistant.const import EntityCategory
 
 from .devices import Open3eDevices
 from .entity_description import Open3eEntityDescription
 from .features import Features
 from .open3e_data import Open3eDataDevice
+from .subfeatures.legionella_protection import is_legionella_protection_active
 from .. import Open3eDataUpdateCoordinator
 
 
@@ -65,5 +67,31 @@ SWITCHES: tuple[Open3eSwitchEntityDescription, ...] = (
             device=device
         ),
         required_device=Open3eDevices.Vitocal
+    ),
+
+    ################
+    ### VITODENS ###
+    ################
+
+    Open3eSwitchEntityDescription(
+        poll_data_features=[Features.State.LegionellaProtectionActivation],
+        device_class=SwitchDeviceClass.SWITCH,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        icon="mdi:bacteria-outline",
+        key="legionella_protection_switch",
+        translation_key="legionella_protection_switch",
+        is_on_state=is_legionella_protection_active,
+        turn_on=lambda device, coordinator: coordinator.async_set_legionella_protection(
+            feature_id=Features.State.LegionellaProtectionActivation.id,
+            is_on=True,
+            device=device
+        ),
+        turn_off=lambda device, coordinator: coordinator.async_set_legionella_protection(
+            feature_id=Features.State.LegionellaProtectionActivation.id,
+            is_on=False,
+            device=device
+        ),
+        required_device=Open3eDevices.Vitodens
     ),
 )

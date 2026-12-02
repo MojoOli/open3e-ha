@@ -60,6 +60,9 @@ class Open3eNumber(Open3eEntity, NumberEntity):
             return
 
         await self.entity_description.set_native_value(value, self.device, self.coordinator)
+        # Show the written value right away; the read-back shortly after the write confirms or corrects it.
+        self._attr_native_value = value
+        self.async_write_ha_state()
 
     async def async_on_data(self, feature_id: int) -> None:
         """Handle updated data from MQTT."""
