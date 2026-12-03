@@ -15,6 +15,7 @@ from homeassistant.util import slugify
 from .const import DOMAIN
 from .coordinator import Open3eDataUpdateCoordinator
 from .definitions.entity_description import Open3eEntityDescription
+from .definitions.subfeatures.circuit_name import circuit_placeholders
 from .definitions.open3e_data import Open3eDataDevice, Open3eDataDeviceFeature
 
 
@@ -55,6 +56,13 @@ class Open3eEntity(CoordinatorEntity, Entity):
             identifiers={(DOMAIN, self.device.serial_number)},
         )
         self._attr_has_entity_name = True
+        if description.circuit is not None:
+            # Only the displayed name carries the circuit's name; entity and unique ID stay derived from the key.
+            self._attr_translation_placeholders = circuit_placeholders(
+                circuit=description.circuit,
+                name=device.circuit_names.get(description.circuit),
+                language=coordinator.hass.config.language
+            )
         self.entity_description = description
         self.__mqtt_subscriptions = []
         self.data = {}

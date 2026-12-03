@@ -902,6 +902,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="circuit_1_heating_curve_slope",
         translation_key="circuit_1_heating_curve_slope",
+        circuit=1,
         required_capabilities=[Capability.Circuit1],
         required_device=Open3eDevices.Vitocal
     ),
@@ -920,6 +921,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="circuit_2_heating_curve_slope",
         translation_key="circuit_2_heating_curve_slope",
+        circuit=2,
         required_capabilities=[Capability.Circuit2],
         required_device=Open3eDevices.Vitocal
     ),
@@ -938,6 +940,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="circuit_3_heating_curve_slope",
         translation_key="circuit_3_heating_curve_slope",
+        circuit=3,
         required_capabilities=[Capability.Circuit3],
         required_device=Open3eDevices.Vitocal
     ),
@@ -956,6 +959,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="circuit_4_heating_curve_slope",
         translation_key="circuit_4_heating_curve_slope",
+        circuit=4,
         required_capabilities=[Capability.Circuit4],
         required_device=Open3eDevices.Vitocal
     ),
@@ -976,6 +980,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="circuit_1_heating_curve_level",
         translation_key="circuit_1_heating_curve_level",
+        circuit=1,
         required_capabilities=[Capability.Circuit1],
         required_device=Open3eDevices.Vitocal
     ),
@@ -996,6 +1001,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="circuit_2_heating_curve_level",
         translation_key="circuit_2_heating_curve_level",
+        circuit=2,
         required_capabilities=[Capability.Circuit2],
         required_device=Open3eDevices.Vitocal
     ),
@@ -1036,6 +1042,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="circuit_3_heating_curve_level",
         translation_key="circuit_3_heating_curve_level",
+        circuit=3,
         required_capabilities=[Capability.Circuit3],
         required_device=Open3eDevices.Vitocal
     ),
@@ -1056,6 +1063,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="circuit_4_heating_curve_level",
         translation_key="circuit_4_heating_curve_level",
+        circuit=4,
         required_capabilities=[Capability.Circuit4],
         required_device=Open3eDevices.Vitocal
     ),
@@ -1272,6 +1280,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="mixer_one_circuit_room_temperature_reduced",
         translation_key="mixer_one_circuit_room_temperature_reduced",
+        circuit=1,
         required_capabilities=[Capability.Circuit1],
         required_device=Open3eDevices.Vitodens
     ),
@@ -1291,6 +1300,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="mixer_one_circuit_room_temperature_standard",
         translation_key="mixer_one_circuit_room_temperature_standard",
+        circuit=1,
         required_capabilities=[Capability.Circuit1],
         required_device=Open3eDevices.Vitodens
     ),
@@ -1310,6 +1320,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="mixer_one_circuit_room_temperature_comfort",
         translation_key="mixer_one_circuit_room_temperature_comfort",
+        circuit=1,
         required_capabilities=[Capability.Circuit1],
         required_device=Open3eDevices.Vitodens
     ),
@@ -1328,6 +1339,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="circuit_1_heating_curve_slope",
         translation_key="circuit_1_heating_curve_slope",
+        circuit=1,
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=False,
         required_capabilities=[Capability.Circuit1],
@@ -1348,6 +1360,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="circuit_2_heating_curve_slope",
         translation_key="circuit_2_heating_curve_slope",
+        circuit=2,
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=False,
         required_capabilities=[Capability.Circuit2],
@@ -1368,6 +1381,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="circuit_3_heating_curve_slope",
         translation_key="circuit_3_heating_curve_slope",
+        circuit=3,
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=False,
         required_capabilities=[Capability.Circuit3],
@@ -1388,6 +1402,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="circuit_4_heating_curve_slope",
         translation_key="circuit_4_heating_curve_slope",
+        circuit=4,
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=False,
         required_capabilities=[Capability.Circuit4],
@@ -1409,6 +1424,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="mixer_two_circuit_room_temperature_reduced",
         translation_key="mixer_two_circuit_room_temperature_reduced",
+        circuit=2,
         required_capabilities=[Capability.Circuit2],
         required_device=Open3eDevices.Vitodens
     ),
@@ -1428,6 +1444,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="mixer_two_circuit_room_temperature_standard",
         translation_key="mixer_two_circuit_room_temperature_standard",
+        circuit=2,
         required_capabilities=[Capability.Circuit2],
         required_device=Open3eDevices.Vitodens
     ),
@@ -1447,6 +1464,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="mixer_two_circuit_room_temperature_comfort",
         translation_key="mixer_two_circuit_room_temperature_comfort",
+        circuit=2,
         required_capabilities=[Capability.Circuit2],
         required_device=Open3eDevices.Vitodens
     ),
@@ -1466,6 +1484,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="mixer_three_circuit_room_temperature_reduced",
         translation_key="mixer_three_circuit_room_temperature_reduced",
+        circuit=3,
         required_capabilities=[Capability.Circuit3],
         required_device=Open3eDevices.Vitodens
     ),
@@ -1485,6 +1504,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="mixer_three_circuit_room_temperature_standard",
         translation_key="mixer_three_circuit_room_temperature_standard",
+        circuit=3,
         required_capabilities=[Capability.Circuit3],
         required_device=Open3eDevices.Vitodens
     ),
@@ -1504,6 +1524,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="mixer_three_circuit_room_temperature_comfort",
         translation_key="mixer_three_circuit_room_temperature_comfort",
+        circuit=3,
         required_capabilities=[Capability.Circuit3],
         required_device=Open3eDevices.Vitodens
     ),
@@ -1523,6 +1544,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="mixer_four_circuit_room_temperature_reduced",
         translation_key="mixer_four_circuit_room_temperature_reduced",
+        circuit=4,
         required_capabilities=[Capability.Circuit4],
         required_device=Open3eDevices.Vitodens
     ),
@@ -1542,6 +1564,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="mixer_four_circuit_room_temperature_standard",
         translation_key="mixer_four_circuit_room_temperature_standard",
+        circuit=4,
         required_capabilities=[Capability.Circuit4],
         required_device=Open3eDevices.Vitodens
     ),
@@ -1561,6 +1584,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="mixer_four_circuit_room_temperature_comfort",
         translation_key="mixer_four_circuit_room_temperature_comfort",
+        circuit=4,
         required_capabilities=[Capability.Circuit4],
         required_device=Open3eDevices.Vitodens
     ),
@@ -1582,6 +1606,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="circuit_1_heating_curve_level",
         translation_key="circuit_1_heating_curve_level",
+        circuit=1,
         entity_category=EntityCategory.CONFIG,
         required_capabilities=[Capability.Circuit1],
         required_device=Open3eDevices.Vitodens
@@ -1604,6 +1629,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="circuit_2_heating_curve_level",
         translation_key="circuit_2_heating_curve_level",
+        circuit=2,
         entity_category=EntityCategory.CONFIG,
         required_capabilities=[Capability.Circuit2],
         required_device=Open3eDevices.Vitodens
@@ -1626,6 +1652,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="circuit_3_heating_curve_level",
         translation_key="circuit_3_heating_curve_level",
+        circuit=3,
         entity_category=EntityCategory.CONFIG,
         required_capabilities=[Capability.Circuit3],
         required_device=Open3eDevices.Vitodens
@@ -1648,6 +1675,7 @@ NUMBERS: tuple[Open3eNumberEntityDescription, ...] = (
         ),
         key="circuit_4_heating_curve_level",
         translation_key="circuit_4_heating_curve_level",
+        circuit=4,
         entity_category=EntityCategory.CONFIG,
         required_capabilities=[Capability.Circuit4],
         required_device=Open3eDevices.Vitodens
