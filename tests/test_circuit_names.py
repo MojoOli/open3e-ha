@@ -156,6 +156,13 @@ class PlaceholderConsistencyTest(unittest.TestCase):
                         self.assertTrue(used)
                         self.assertLessEqual(used, set(CIRCUIT_PLACEHOLDERS))
 
+    def test_every_language_uses_the_same_placeholders_as_english(self) -> None:
+        # Home Assistant drops a translated name whose placeholders differ from the English one and shows English.
+        for key, template in TRANSLATION_NAMES["en"].items():
+            for language in ("de",):
+                with self.subTest(key=key, language=language):
+                    self.assertEqual(_placeholders_of(TRANSLATION_NAMES[language][key]), _placeholders_of(template))
+
     def test_every_language_has_a_text_with_and_without_name_for_every_placeholder(self) -> None:
         expected = {key for placeholder in CIRCUIT_PLACEHOLDERS for key in (placeholder, f"{placeholder}_named")}
         for language, texts in COMMON_TEXTS.items():
