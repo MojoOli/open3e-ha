@@ -24,6 +24,8 @@ class Open3eDataDevice:
     hardware_version: str | None
     features: tuple[Open3eDataDeviceFeature, ...]
     capabilities: set[Capability]
+    circuit_names: dict[int, str]
+    """Names of the heating circuits as set on the boiler (circuit number to name). Only read for a Vitodens."""
 
     def __init__(
             self,
@@ -42,6 +44,7 @@ class Open3eDataDevice:
         self.features = features
         self.manufacturer = "Viessmann"
         self.capabilities = set()
+        self.circuit_names = {}
 
     @staticmethod
     def from_dict(data: dict[str, Any]):

@@ -25,12 +25,13 @@ from custom_components.open3e.definitions.subfeatures.legionella_protection impo
 from custom_components.open3e.definitions.subfeatures.program import Program
 from custom_components.open3e.definitions.subfeatures.smart_grid_temperature_offsets import SmartGridTemperatureOffsets
 from custom_components.open3e.definitions.subfeatures.temperature_cooling import TemperatureCooling
-from .capability.capability import DEVICE_CAPABILITIES, CapabilityFeature
+from .capability.capability import DEVICE_CAPABILITIES, Capability, CapabilityFeature
 from .command_gate import Open3eCommandGate
 from .const import MQTT_SYSTEM_TOPIC, MQTT_SYSTEM_PAYLOAD
 from .definitions.devices import Open3eDevices
 from .definitions.open3e_data import Open3eDataSystemInformation, Open3eDataDeviceFeature, Open3eDataDevice
 from .definitions.subfeatures.buffer_mode import BufferMode
+from .definitions.subfeatures.circuit_name import CIRCUIT_NAME_FEATURES, parse_circuit_name
 from .definitions.subfeatures.dhw_hysteresis import DhwHysteresis
 from .definitions.subfeatures.heating_curve import HeatingCurve
 from .definitions.subfeatures.hvac_mode import HvacMode
@@ -169,6 +170,8 @@ class Open3eMqttClient:
 
             _LOGGER.debug("Setting device capabilities for received system information")
             await self.__set_devices_capabilities(hass=hass, system_information=system_information)
+
+            await self.__read_circuit_names(hass=hass, system_information=system_information)
 
             return system_information
 
@@ -948,5 +951,73 @@ class Open3eMqttClient:
             raise Open3eError(exc)
         finally:
             # Clean up subscriptions
+            for unsubscribe in subscriptions:
+                unsubscribe()
+
+    async def __read_circuit_names(
+            self,
+            hass: HomeAssistant,
+            system_information: Open3eDataSystemInformation
+    ):
+        """
+        Read the heating circuit names (DIDs 627-630) of every Vitodens once and store them on the device.
+
+        The names only decorate entity names, so this never fails the setup: a missing feature, a timeout or
+        an unusable payload just leaves the circuit without a name.
+        """
+        event = asyncio.Event()
+        pending: dict[str, tuple[Open3eDataDevice, int]] = {}
+        subscriptions: list[Any] = []
+
+        def message_callback(message: ReceiveMessage):
+            entry = pending.pop(message.topic, None)
+            if entry is None:
+                return
+
+            device, circuit = entry
+            name = parse_circuit_name(message.payload)
+            if name is None:
+                _LOGGER.info(
+                    "Circuit %s of '%s' has no usable name; payload '%s'", circuit, device.name, message.payload
+                )
+            else:
+                device.circuit_names[circuit] = name
+                _LOGGER.debug("Circuit %s of '%s' is named '%s'", circuit, device.name, name)
+
+            if not pending:
+                hass.loop.call_soon_threadsafe(event.set)
+
+        try:
+            for device in system_information.devices:
+                if device.name != Open3eDevices.Vitodens.display_name:
+                    continue
+
+                feature_ids: list[int] = []
+                for circuit, feature_enum in CIRCUIT_NAME_FEATURES.items():
+                    if Capability[f"Circuit{circuit}"] not in device.capabilities:
+                        continue
+
+                    feature = next((f for f in device.features if f.id == feature_enum.id), None)
+                    if feature is None:
+                        continue
+
+                    pending[feature.topic] = (device, circuit)
+                    feature_ids.append(feature.id)
+                    subscriptions.append(
+                        await mqtt.async_subscribe(hass=hass, topic=feature.topic, msg_callback=message_callback)
+                    )
+
+                if feature_ids:
+                    # Give subscriptions time to be ready
+                    await asyncio.sleep(1)
+                    await self.async_request_data(hass=hass, device_features={device.id: feature_ids})
+
+            if pending:
+                await asyncio.wait_for(event.wait(), timeout=10)
+        except asyncio.TimeoutError:
+            _LOGGER.info("Timed out reading the circuit names; entities keep their default names")
+        except Exception as exc:  # The names are optional, so nothing here may fail the setup
+            _LOGGER.warning("Could not read the circuit names: %s", exc)
+        finally:
             for unsubscribe in subscriptions:
                 unsubscribe()

@@ -19,3 +19,6 @@ class Open3eEntityDescription(EntityDescription):
     """Defines which capabilities this requires. Some devices have optional features, such as multiple circuits on the Vitocal."""
     excluded_capabilities: list[Capability] | None = None
     """Defines capabilities that hide this entity, e.g. the WiFi sensors when the gateway uses LAN."""
+    circuit: int | None = None
+    """The heating circuit (1-4) the name refers to. Sets the translation placeholders `circuit`, `circuit_lower`,
+    `climate_circuit` and `heating_curve`, which carry the circuit's name from the boiler if it has one (Vitodens)."""
