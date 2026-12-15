@@ -47,6 +47,20 @@
       "message": "\"{value}\" is not a valid mode for this schedule, use one of: {modes}."
     }
   },
+  "common": {
+    "circuit": "Circuit {number}",
+    "circuit_named": "{name}",
+    "circuit_lower": "circuit {number}",
+    "circuit_lower_named": "{name}",
+    "heating_circuit": "Heating circuit {number}",
+    "heating_circuit_named": "{name}",
+    "flow_circuit": "Flow circuit {number}",
+    "flow_circuit_named": "{name}",
+    "climate_circuit": "Climate circuit {number}",
+    "climate_circuit_named": "{name}",
+    "heating_curve": "Heating curve {number}",
+    "heating_curve_named": "{name} heating curve"
+  },
   "entity": {
     "sensor": {
       "flow_temperature": {

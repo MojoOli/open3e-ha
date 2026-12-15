@@ -12,7 +12,7 @@ from custom_components.open3e.definitions import (
 )
 from custom_components.open3e.definitions.entity_description import Open3eEntityDescription
 from custom_components.open3e.definitions.subfeatures.circuit_name import (
-    CIRCUIT_NAME_FEATURES, circuit_placeholders, parse_circuit_name,
+    CIRCUIT_NAME_FEATURES, CIRCUIT_PLACEHOLDERS, circuit_placeholders, parse_circuit_name,
 )
 
 TRANSLATIONS = Path(__file__).parent.parent / "custom_components" / "open3e" / "translations"
@@ -32,11 +32,15 @@ def _all_descriptions() -> list[Open3eEntityDescription]:
 
 DESCRIPTIONS = _all_descriptions()
 CIRCUIT_DESCRIPTIONS = [d for d in DESCRIPTIONS if d.circuit is not None]
+TRANSLATION_FILES = {
+    language: json.loads((TRANSLATIONS / f"{language}.json").read_text(encoding="utf-8")) for language in ("en", "de")
+}
+COMMON_TEXTS = {language: translations["common"] for language, translations in TRANSLATION_FILES.items()}
+"""The circuit name texts per language, as the coordinator loads them from the `common` section."""
 TRANSLATION_NAMES = {
     language: {
         f"{domain}.{key}": entry["name"]
-        for domain, entries in json.loads((TRANSLATIONS / f"{language}.json").read_text(encoding="utf-8"))[
-            "entity"].items()
+        for domain, entries in TRANSLATION_FILES[language]["entity"].items()
         for key, entry in entries.items()
         if "name" in entry
     }
@@ -46,7 +50,7 @@ TRANSLATION_NAMES = {
 
 def _render(language: str, description: Open3eEntityDescription, name: str | None) -> str:
     template = TRANSLATION_NAMES[language][f"{description.domain}.{description.translation_key}"]
-    return template.format(**circuit_placeholders(description.circuit, name, language))
+    return template.format(**circuit_placeholders(description.circuit, name, COMMON_TEXTS[language]))
 
 
 def _placeholders_of(template: str) -> set[str]:
@@ -150,23 +154,31 @@ class PlaceholderConsistencyTest(unittest.TestCase):
                         self.assertEqual(used, set())
                     else:
                         self.assertTrue(used)
-                        self.assertLessEqual(used, set(circuit_placeholders(description.circuit, None, language)))
+                        self.assertLessEqual(used, set(CIRCUIT_PLACEHOLDERS))
 
-    def test_all_languages_provide_the_same_placeholders(self) -> None:
-        self.assertEqual(set(circuit_placeholders(1, None, "en")), set(circuit_placeholders(1, "Name", "de")))
+    def test_every_language_has_a_text_with_and_without_name_for_every_placeholder(self) -> None:
+        expected = {key for placeholder in CIRCUIT_PLACEHOLDERS for key in (placeholder, f"{placeholder}_named")}
+        for language, texts in COMMON_TEXTS.items():
+            with self.subTest(language=language):
+                self.assertEqual(set(texts), expected)
+                for placeholder in CIRCUIT_PLACEHOLDERS:
+                    self.assertEqual(_placeholders_of(texts[placeholder]), {"number"})
+                    self.assertEqual(_placeholders_of(texts[f"{placeholder}_named"]), {"name"})
 
-    def test_language_selection(self) -> None:
-        self.assertEqual(circuit_placeholders(2, None, "de")["circuit"], "Heizkreis 2")
-        self.assertEqual(circuit_placeholders(2, None, "de-AT")["circuit"], "Heizkreis 2")
-        self.assertEqual(circuit_placeholders(2, None, "en-GB")["circuit_lower"], "circuit 2")
-        self.assertEqual(circuit_placeholders(2, None, "fr")["circuit"], "Circuit 2")
-        self.assertEqual(circuit_placeholders(2, None, None)["circuit"], "Circuit 2")
+    def test_texts_without_and_with_name(self) -> None:
+        self.assertEqual(circuit_placeholders(2, None, COMMON_TEXTS["de"])["circuit"], "Heizkreis 2")
+        self.assertEqual(circuit_placeholders(2, None, COMMON_TEXTS["en"])["heating_circuit"], "Heating circuit 2")
+        self.assertEqual(circuit_placeholders(2, "HK", COMMON_TEXTS["en"])["heating_curve"], "HK heating curve")
+        self.assertEqual(circuit_placeholders(2, "HK", COMMON_TEXTS["de"])["heating_curve"], "Heizkurve HK")
+
+    def test_missing_texts_fall_back_to_number_or_name(self) -> None:
+        self.assertEqual(circuit_placeholders(3, None, {})["heating_circuit"], "3")
+        self.assertEqual(circuit_placeholders(3, "FB", {})["heating_curve"], "FB")
 
     def test_name_is_used_as_is(self) -> None:
-        placeholders = circuit_placeholders(1, "Heizkreis {1} Weiche", "en")
+        placeholders = circuit_placeholders(1, "Heizkreis {1} Weiche", COMMON_TEXTS["en"])
         self.assertEqual(placeholders["circuit"], "Heizkreis {1} Weiche")
         self.assertEqual(placeholders["circuit_lower"], "Heizkreis {1} Weiche")
-
 
 if __name__ == "__main__":
     unittest.main()

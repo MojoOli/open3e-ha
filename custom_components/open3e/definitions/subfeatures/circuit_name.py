@@ -14,6 +14,7 @@ from typing import Any
 
 from homeassistant.util.json import json_loads
 
+from ...const import DOMAIN
 from ..features import Feature, Features
 
 CIRCUIT_NAME_FEATURES: dict[int, Feature] = {
@@ -48,42 +49,34 @@ def parse_circuit_name(payload: Any) -> str | None:
     return name
 
 
-# Placeholders of the entity names. A description with `circuit` set gets all of them. Each entry holds the text used
-# without a boiler-side name (`{n}` is the circuit number) and the one used with a name (`{name}`). The default texts
-# are what the translated names read like without this mechanism, so they depend on the Home Assistant language, which
-# is also the language Home Assistant translates the entity names in. Languages without an entry use English.
-_PlaceholderTexts = Mapping[str, tuple[str, str]]
+CIRCUIT_PLACEHOLDERS: tuple[str, ...] = (
+    "circuit",
+    "circuit_lower",
+    "heating_circuit",
+    "flow_circuit",
+    "climate_circuit",
+    "heating_curve",
+)
+"""Placeholders of the entity names. A description with `circuit` set gets all of them.
 
-_PLACEHOLDER_TEXTS: Mapping[str, _PlaceholderTexts] = {
-    "en": {
-        "circuit": ("Circuit {n}", "{name}"),
-        "circuit_lower": ("circuit {n}", "{name}"),
-        "heating_circuit": ("Heating circuit {n}", "{name}"),
-        "flow_circuit": ("Flow circuit {n}", "{name}"),
-        "climate_circuit": ("Climate circuit {n}", "{name}"),
-        "heating_curve": ("Heating curve {n}", "{name} heating curve"),
-    },
-    "de": {
-        "circuit": ("Heizkreis {n}", "{name}"),
-        "circuit_lower": ("Heizkreis {n}", "{name}"),
-        "heating_circuit": ("Heizkreis {n}", "{name}"),
-        "flow_circuit": ("Heizkreis {n}", "{name}"),
-        "climate_circuit": ("Heiz-Kühlkreis {n}", "{name}"),
-        "heating_curve": ("Heizkurve {n}", "Heizkurve {name}"),
-    },
-}
-DEFAULT_LANGUAGE = "en"
+Their texts are in the `common` section of the translation files: `<placeholder>` is used without a boiler-side name
+(`{number}` is the circuit number) and reads like the entity names did before the names were read, `<placeholder>_named`
+is used with a name (`{name}`).
+"""
+
+COMMON_TRANSLATIONS_PREFIX = f"component.{DOMAIN}.common."
+"""Prefix of the keys Home Assistant's translation helper returns for the `common` section."""
 
 
-def circuit_placeholders(circuit: int, name: str | None, language: str | None) -> dict[str, str]:
+def circuit_placeholders(circuit: int, name: str | None, texts: Mapping[str, str]) -> dict[str, str]:
     """Build the translation placeholders of an entity that belongs to the given heating circuit.
 
-    `language` is the Home Assistant language (e.g. "de" or "de-AT"); `name` the parsed circuit name, if any.
+    `name` is the parsed circuit name, if any; `texts` the `common` translations in Home Assistant's language, keyed
+    without the prefix. A missing text falls back to the bare circuit number or name.
     """
-    base_language = (language or DEFAULT_LANGUAGE).split("-")[0].lower()
-    texts = _PLACEHOLDER_TEXTS.get(base_language, _PLACEHOLDER_TEXTS[DEFAULT_LANGUAGE])
-
     return {
-        placeholder: (named if name else default).format(n=circuit, name=name)
-        for placeholder, (default, named) in texts.items()
+        placeholder: (
+            texts.get(f"{placeholder}_named", "{name}") if name else texts.get(placeholder, "{number}")
+        ).format(number=circuit, name=name)
+        for placeholder in CIRCUIT_PLACEHOLDERS
     }

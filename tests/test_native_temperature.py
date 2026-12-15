@@ -25,7 +25,7 @@ NAMES = ("temperature_unit", "current_temperature", "target_temperature")
 def _create(entity_class, description):
     coordinator = SimpleNamespace(
         get_mqtt_topics_for_features=lambda features, device: [],
-        hass=SimpleNamespace(config=SimpleNamespace(language="en")),
+        circuit_name_texts={},
     )
     device = SimpleNamespace(name="Vitocal", serial_number="123", circuit_names={})
     entity = entity_class(coordinator=coordinator, description=description, device=device)

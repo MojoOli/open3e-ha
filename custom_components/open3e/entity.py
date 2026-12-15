@@ -61,7 +61,7 @@ class Open3eEntity(CoordinatorEntity, Entity):
             self._attr_translation_placeholders = circuit_placeholders(
                 circuit=description.circuit,
                 name=device.circuit_names.get(description.circuit),
-                language=coordinator.hass.config.language
+                texts=coordinator.circuit_name_texts
             )
         self.entity_description = description
         self.__mqtt_subscriptions = []

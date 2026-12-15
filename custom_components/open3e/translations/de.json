@@ -47,6 +47,20 @@
       "message": "\"{value}\" ist kein gültiger Modus für dieses Zeitprogramm, bitte einen der folgenden Modi verwenden: {modes}."
     }
   },
+  "common": {
+    "circuit": "Heizkreis {number}",
+    "circuit_named": "{name}",
+    "circuit_lower": "Heizkreis {number}",
+    "circuit_lower_named": "{name}",
+    "heating_circuit": "Heizkreis {number}",
+    "heating_circuit_named": "{name}",
+    "flow_circuit": "Heizkreis {number}",
+    "flow_circuit_named": "{name}",
+    "climate_circuit": "Heiz-Kühlkreis {number}",
+    "climate_circuit_named": "{name}",
+    "heating_curve": "Heizkurve {number}",
+    "heating_curve_named": "Heizkurve {name}"
+  },
   "entity": {
     "sensor": {
       "flow_temperature": {
