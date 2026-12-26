@@ -8,6 +8,7 @@ from homeassistant.util.json import json_loads
 from .devices import Open3eDevices
 from .entity_description import Open3eEntityDescription
 from .features import Features
+from .subfeatures.circuit_pump import is_circuit_pump_running
 from .subfeatures.domestic_hot_water_operation_state import is_domestic_hot_water_operation_state_active
 from .subfeatures.frost_protection_status import is_frost_protection_active
 from ..capability.capability import Capability
@@ -112,14 +113,14 @@ BINARY_SENSORS: tuple[Open3eBinarySensorEntityDescription, ...] = (
         required_device=Open3eDevices.Vitodens
     ),
     Open3eBinarySensorEntityDescription(
-        poll_data_features=[Features.State.MixerOneCircuitOperationState],
+        poll_data_features=[Features.State.Circuit1Pump],
         device_class=BinarySensorDeviceClass.POWER,
         icon="mdi:water-sync",
         key="mixer_one_circuit_operation_state",
         translation_key="mixer_one_circuit_operation_state",
         circuit=1,
         entity_registry_enabled_default=False,
-        data_transform=lambda data: int(json_loads(data)["State"]["ID"]) < 255,
+        data_transform=is_circuit_pump_running,
         required_capabilities=[Capability.Circuit1],
         required_device=Open3eDevices.Vitodens
     ),
@@ -168,38 +169,38 @@ BINARY_SENSORS: tuple[Open3eBinarySensorEntityDescription, ...] = (
         required_device=Open3eDevices.Vitodens
     ),
     Open3eBinarySensorEntityDescription(
-        poll_data_features=[Features.State.MixerTwoCircuitOperationState],
+        poll_data_features=[Features.State.Circuit2Pump],
         device_class=BinarySensorDeviceClass.POWER,
         icon="mdi:water-sync",
         key="mixer_two_circuit_operation_state",
         translation_key="mixer_two_circuit_operation_state",
         circuit=2,
         entity_registry_enabled_default=False,
-        data_transform=lambda data: int(json_loads(data)["State"]["ID"]) < 255,
+        data_transform=is_circuit_pump_running,
         required_capabilities=[Capability.Circuit2],
         required_device=Open3eDevices.Vitodens
     ),
     Open3eBinarySensorEntityDescription(
-        poll_data_features=[Features.State.MixerThreeCircuitOperationState],
+        poll_data_features=[Features.State.Circuit3Pump],
         device_class=BinarySensorDeviceClass.POWER,
         icon="mdi:water-sync",
         key="mixer_three_circuit_operation_state",
         translation_key="mixer_three_circuit_operation_state",
         circuit=3,
         entity_registry_enabled_default=False,
-        data_transform=lambda data: int(json_loads(data)["State"]["ID"]) < 255,
+        data_transform=is_circuit_pump_running,
         required_capabilities=[Capability.Circuit3],
         required_device=Open3eDevices.Vitodens
     ),
     Open3eBinarySensorEntityDescription(
-        poll_data_features=[Features.State.MixerFourCircuitOperationState],
+        poll_data_features=[Features.State.Circuit4Pump],
         device_class=BinarySensorDeviceClass.POWER,
         icon="mdi:water-sync",
         key="mixer_four_circuit_operation_state",
         translation_key="mixer_four_circuit_operation_state",
         circuit=4,
         entity_registry_enabled_default=False,
-        data_transform=lambda data: int(json_loads(data)["State"]["ID"]) < 255,
+        data_transform=is_circuit_pump_running,
         required_capabilities=[Capability.Circuit4],
         required_device=Open3eDevices.Vitodens
     ),
