@@ -38,6 +38,7 @@ from .definitions.subfeatures.hvac_mode import HvacMode
 from .definitions.subfeatures.mixer_circuit_property import MixerCircuitProperty
 from .definitions.subfeatures.ventilation_mode import VentilationMode
 from .definitions.subfeatures.vitoair_quick_mode import VitoairQuickMode
+from .definitions.subfeatures.vitodens_quick_mode import VitodensQuickMode
 from .errors import Open3eServerTimeoutError, Open3eError, Open3eServerUnavailableError
 
 _LOGGER = logging.getLogger(__name__)
@@ -576,6 +577,27 @@ class Open3eMqttClient:
                 payload=self.__write_json_payload(
                     feature_id=feature_id,
                     data={"OpMode": 2, "Required": "on" if is_on else "off", "Unknown": "0000"},
+                    device_id=device_id
+                )
+            )
+        except Exception as exception:
+            raise Open3eError(exception)
+
+    async def async_set_vitodens_quick_mode(
+            self,
+            hass: HomeAssistant,
+            feature_id: int,
+            mode: VitodensQuickMode,
+            is_on: bool,
+            device_id: int
+    ):
+        try:
+            _LOGGER.debug(f"Setting quickmode {mode.name} to {is_on} of feature ID {feature_id}")
+            await self.__async_publish_command(
+                hass=hass,
+                payload=self.__write_json_payload(
+                    feature_id=feature_id,
+                    data=mode.map_to_api(is_on),
                     device_id=device_id
                 )
             )

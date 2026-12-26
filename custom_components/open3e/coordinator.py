@@ -33,6 +33,7 @@ from .definitions.subfeatures.mixer_circuit_property import MixerCircuitProperty
 from .definitions.subfeatures.hvac_mode import HvacMode
 from .definitions.subfeatures.ventilation_mode import VentilationMode
 from .definitions.subfeatures.vitoair_quick_mode import VitoairQuickMode
+from .definitions.subfeatures.vitodens_quick_mode import VitodensQuickMode
 from .errors import Open3eCoordinatorUpdateFailed
 
 _LOGGER = logging.getLogger(__name__)
@@ -462,6 +463,24 @@ class Open3eDataUpdateCoordinator(DataUpdateCoordinator):
         )
 
         self.async_refresh_feature(device, [feature_id])
+
+    async def async_set_vitodens_quick_mode(
+            self,
+            refresh_feature_id: int,
+            set_feature_id: int,
+            mode: VitodensQuickMode,
+            is_on: bool,
+            device: Open3eDataDevice
+    ):
+        await self.__client.async_set_vitodens_quick_mode(
+            hass=self.hass,
+            feature_id=set_feature_id,
+            mode=mode,
+            is_on=is_on,
+            device_id=device.id
+        )
+
+        self.async_refresh_feature(device, [refresh_feature_id])
 
     async def async_set_vitoair_quick_mode(
             self,
