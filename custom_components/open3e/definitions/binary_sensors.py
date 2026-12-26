@@ -10,6 +10,7 @@ from .entity_description import Open3eEntityDescription
 from .features import Features
 from .subfeatures.circuit_pump import is_circuit_pump_running
 from .subfeatures.domestic_hot_water_operation_state import is_domestic_hot_water_operation_state_active
+from .subfeatures.energy_saving import is_energy_saving_enabled, is_room_energy_saving_enabled
 from .subfeatures.frost_protection_status import is_frost_protection_active
 from ..capability.capability import Capability
 
@@ -201,6 +202,94 @@ BINARY_SENSORS: tuple[Open3eBinarySensorEntityDescription, ...] = (
         circuit=4,
         entity_registry_enabled_default=False,
         data_transform=is_circuit_pump_running,
+        required_capabilities=[Capability.Circuit4],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eBinarySensorEntityDescription(
+        poll_data_features=[Features.State.MixerOneCircuitRoomEcoFunctionSettings],
+        icon="mdi:leaf",
+        key="mixer_one_circuit_energy_saving",
+        translation_key="mixer_one_circuit_energy_saving",
+        circuit=1,
+        entity_registry_enabled_default=False,
+        data_transform=is_energy_saving_enabled,
+        required_capabilities=[Capability.Circuit1],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eBinarySensorEntityDescription(
+        poll_data_features=[Features.State.MixerTwoCircuitRoomEcoFunctionSettings],
+        icon="mdi:leaf",
+        key="mixer_two_circuit_energy_saving",
+        translation_key="mixer_two_circuit_energy_saving",
+        circuit=2,
+        entity_registry_enabled_default=False,
+        data_transform=is_energy_saving_enabled,
+        required_capabilities=[Capability.Circuit2],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eBinarySensorEntityDescription(
+        poll_data_features=[Features.State.MixerThreeCircuitRoomEcoFunctionSettings],
+        icon="mdi:leaf",
+        key="mixer_three_circuit_energy_saving",
+        translation_key="mixer_three_circuit_energy_saving",
+        circuit=3,
+        entity_registry_enabled_default=False,
+        data_transform=is_energy_saving_enabled,
+        required_capabilities=[Capability.Circuit3],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eBinarySensorEntityDescription(
+        poll_data_features=[Features.State.MixerFourCircuitRoomEcoFunctionSettings],
+        icon="mdi:leaf",
+        key="mixer_four_circuit_energy_saving",
+        translation_key="mixer_four_circuit_energy_saving",
+        circuit=4,
+        entity_registry_enabled_default=False,
+        data_transform=is_energy_saving_enabled,
+        required_capabilities=[Capability.Circuit4],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eBinarySensorEntityDescription(
+        poll_data_features=[Features.State.MixerOneCircuitRoomEcoFunctionSettings],
+        icon="mdi:leaf",
+        key="mixer_one_circuit_room_energy_saving",
+        translation_key="mixer_one_circuit_room_energy_saving",
+        circuit=1,
+        entity_registry_enabled_default=False,
+        data_transform=is_room_energy_saving_enabled,
+        required_capabilities=[Capability.Circuit1],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eBinarySensorEntityDescription(
+        poll_data_features=[Features.State.MixerTwoCircuitRoomEcoFunctionSettings],
+        icon="mdi:leaf",
+        key="mixer_two_circuit_room_energy_saving",
+        translation_key="mixer_two_circuit_room_energy_saving",
+        circuit=2,
+        entity_registry_enabled_default=False,
+        data_transform=is_room_energy_saving_enabled,
+        required_capabilities=[Capability.Circuit2],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eBinarySensorEntityDescription(
+        poll_data_features=[Features.State.MixerThreeCircuitRoomEcoFunctionSettings],
+        icon="mdi:leaf",
+        key="mixer_three_circuit_room_energy_saving",
+        translation_key="mixer_three_circuit_room_energy_saving",
+        circuit=3,
+        entity_registry_enabled_default=False,
+        data_transform=is_room_energy_saving_enabled,
+        required_capabilities=[Capability.Circuit3],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eBinarySensorEntityDescription(
+        poll_data_features=[Features.State.MixerFourCircuitRoomEcoFunctionSettings],
+        icon="mdi:leaf",
+        key="mixer_four_circuit_room_energy_saving",
+        translation_key="mixer_four_circuit_room_energy_saving",
+        circuit=4,
+        entity_registry_enabled_default=False,
+        data_transform=is_room_energy_saving_enabled,
         required_capabilities=[Capability.Circuit4],
         required_device=Open3eDevices.Vitodens
     ),

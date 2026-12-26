@@ -12,8 +12,10 @@ from homeassistant.util.json import json_loads
 from .devices import Open3eDevices
 from .entity_description import Open3eEntityDescription
 from .features import Features
+from .subfeatures.central_heating_pump_mode import CentralHeatingPumpMode, get_central_heating_pump_mode
 from .subfeatures.circuit_operation import get_vitodens_circuit_program
 from .subfeatures.connection_status import ConnectionStatus, get_connection_status
+from .subfeatures.diverter_valve import DiverterValvePosition, get_diverter_valve_position
 from .subfeatures.domestic_hot_water_operation_state import (
     DomesticHotWaterOperationState,
     get_domestic_hot_water_operation_state,
@@ -23,6 +25,7 @@ from .subfeatures.domestic_hot_water_status import (
     get_domestic_hot_water_status,
 )
 from .subfeatures.energy_management_mode import ENERGY_MANAGEMENT_MODES_MAP, EnergyManagementMode
+from .subfeatures.energy_saving import get_energy_saving_difference, get_room_energy_saving_difference
 from .subfeatures.first_byte_value import get_first_byte_value
 from .subfeatures.four_three_way_valve_position import (
     FourThreeWayValvePosition,
@@ -426,6 +429,17 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         required_device=Open3eDevices.Vitodens
     ),
     Open3eSensorEntityDescription(
+        poll_data_features=[Features.Temperature.CalculatedOutsideTemperature],
+        device_class=SensorDeviceClass.TEMPERATURE,
+        key="outside_temperature_damped",
+        translation_key="outside_temperature_damped",
+        entity_registry_enabled_default=False,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        data_retriever=lambda data: get_number_field(data, "DampedActual"),
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
         poll_data_features=[Features.Temperature.MixerOneCircuitFlowTemperatureSensor],
         device_class=SensorDeviceClass.TEMPERATURE,
         key="mixer_one_circuit_flow_temperature_sensor",
@@ -805,6 +819,185 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         required_device=Open3eDevices.Vitodens
     ),
 
+    # DID 2426 - 2429: MixerOne/Two/Three/FourCircuitRoomEcoFunctionSettings
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.MixerOneCircuitRoomEcoFunctionSettings],
+        native_unit_of_measurement=UnitOfTemperature.KELVIN,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="mixer_one_circuit_energy_saving_difference",
+        translation_key="mixer_one_circuit_energy_saving_difference",
+        circuit=1,
+        entity_registry_enabled_default=False,
+        icon="mdi:leaf",
+        data_retriever=get_energy_saving_difference,
+        required_capabilities=[Capability.Circuit1],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.MixerTwoCircuitRoomEcoFunctionSettings],
+        native_unit_of_measurement=UnitOfTemperature.KELVIN,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="mixer_two_circuit_energy_saving_difference",
+        translation_key="mixer_two_circuit_energy_saving_difference",
+        circuit=2,
+        entity_registry_enabled_default=False,
+        icon="mdi:leaf",
+        data_retriever=get_energy_saving_difference,
+        required_capabilities=[Capability.Circuit2],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.MixerThreeCircuitRoomEcoFunctionSettings],
+        native_unit_of_measurement=UnitOfTemperature.KELVIN,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="mixer_three_circuit_energy_saving_difference",
+        translation_key="mixer_three_circuit_energy_saving_difference",
+        circuit=3,
+        entity_registry_enabled_default=False,
+        icon="mdi:leaf",
+        data_retriever=get_energy_saving_difference,
+        required_capabilities=[Capability.Circuit3],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.MixerFourCircuitRoomEcoFunctionSettings],
+        native_unit_of_measurement=UnitOfTemperature.KELVIN,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="mixer_four_circuit_energy_saving_difference",
+        translation_key="mixer_four_circuit_energy_saving_difference",
+        circuit=4,
+        entity_registry_enabled_default=False,
+        icon="mdi:leaf",
+        data_retriever=get_energy_saving_difference,
+        required_capabilities=[Capability.Circuit4],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.MixerOneCircuitRoomEcoFunctionSettings],
+        native_unit_of_measurement=UnitOfTemperature.KELVIN,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="mixer_one_circuit_room_energy_saving_difference",
+        translation_key="mixer_one_circuit_room_energy_saving_difference",
+        circuit=1,
+        entity_registry_enabled_default=False,
+        icon="mdi:leaf",
+        data_retriever=get_room_energy_saving_difference,
+        required_capabilities=[Capability.Circuit1],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.MixerTwoCircuitRoomEcoFunctionSettings],
+        native_unit_of_measurement=UnitOfTemperature.KELVIN,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="mixer_two_circuit_room_energy_saving_difference",
+        translation_key="mixer_two_circuit_room_energy_saving_difference",
+        circuit=2,
+        entity_registry_enabled_default=False,
+        icon="mdi:leaf",
+        data_retriever=get_room_energy_saving_difference,
+        required_capabilities=[Capability.Circuit2],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.MixerThreeCircuitRoomEcoFunctionSettings],
+        native_unit_of_measurement=UnitOfTemperature.KELVIN,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="mixer_three_circuit_room_energy_saving_difference",
+        translation_key="mixer_three_circuit_room_energy_saving_difference",
+        circuit=3,
+        entity_registry_enabled_default=False,
+        icon="mdi:leaf",
+        data_retriever=get_room_energy_saving_difference,
+        required_capabilities=[Capability.Circuit3],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.MixerFourCircuitRoomEcoFunctionSettings],
+        native_unit_of_measurement=UnitOfTemperature.KELVIN,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="mixer_four_circuit_room_energy_saving_difference",
+        translation_key="mixer_four_circuit_room_energy_saving_difference",
+        circuit=4,
+        entity_registry_enabled_default=False,
+        icon="mdi:leaf",
+        data_retriever=get_room_energy_saving_difference,
+        required_capabilities=[Capability.Circuit4],
+        required_device=Open3eDevices.Vitodens
+    ),
+
+    # DID 2855 - 2858: MixerOne/Two/Three/FourCircuitFrostProtectionConfiguration
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.Misc.MixerOneCircuitFrostProtectionConfiguration],
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="mixer_one_circuit_frost_protection_temperature",
+        translation_key="mixer_one_circuit_frost_protection_temperature",
+        circuit=1,
+        entity_registry_enabled_default=False,
+        icon="mdi:snowflake-melt",
+        data_retriever=lambda data: get_number_field(data, "Temperature"),
+        required_capabilities=[Capability.Circuit1],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.Misc.MixerTwoCircuitFrostProtectionConfiguration],
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="mixer_two_circuit_frost_protection_temperature",
+        translation_key="mixer_two_circuit_frost_protection_temperature",
+        circuit=2,
+        entity_registry_enabled_default=False,
+        icon="mdi:snowflake-melt",
+        data_retriever=lambda data: get_number_field(data, "Temperature"),
+        required_capabilities=[Capability.Circuit2],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.Misc.MixerThreeCircuitFrostProtectionConfiguration],
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="mixer_three_circuit_frost_protection_temperature",
+        translation_key="mixer_three_circuit_frost_protection_temperature",
+        circuit=3,
+        entity_registry_enabled_default=False,
+        icon="mdi:snowflake-melt",
+        data_retriever=lambda data: get_number_field(data, "Temperature"),
+        required_capabilities=[Capability.Circuit3],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.Misc.MixerFourCircuitFrostProtectionConfiguration],
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="mixer_four_circuit_frost_protection_temperature",
+        translation_key="mixer_four_circuit_frost_protection_temperature",
+        circuit=4,
+        entity_registry_enabled_default=False,
+        icon="mdi:snowflake-melt",
+        data_retriever=lambda data: get_number_field(data, "Temperature"),
+        required_capabilities=[Capability.Circuit4],
+        required_device=Open3eDevices.Vitodens
+    ),
+
+    # DID 1667: MixerOneCircuitPumpOscillationTime (1668 - 1670 are not decoded by Open3e)
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.MixerOneCircuitPumpOscillationTime],
+        state_class=SensorStateClass.MEASUREMENT,
+        key="mixer_one_circuit_pump_cycles_per_day",
+        translation_key="mixer_one_circuit_pump_cycles_per_day",
+        circuit=1,
+        entity_registry_enabled_default=False,
+        icon="mdi:pump",
+        data_retriever=lambda data: get_number_field(data, "Count"),
+        suggested_display_precision=0,
+        required_capabilities=[Capability.Circuit1],
+        required_device=Open3eDevices.Vitodens
+    ),
+
     # DID 476 - 478: MixerTwo/Three/FourCircuitThreeWayValvePositionPercent
     Open3eSensorEntityDescription(
         poll_data_features=[Features.Position.MixerTwoCircuitThreeWayValvePositionPercent],
@@ -917,6 +1110,64 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         entity_registry_enabled_default=False,
         icon="mdi:fire",
         data_retriever=lambda data: get_number_field(data, "IntegralValue"),
+        required_device=Open3eDevices.Vitodens
+    ),
+
+    ######### BURNER, PUMP AND VALVE #########
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.Flame],
+        device_class=SensorDeviceClass.CURRENT,
+        native_unit_of_measurement=UnitOfElectricCurrent.MICROAMPERE,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="ionization_current",
+        translation_key="ionization_current",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        icon="mdi:fire",
+        data_retriever=lambda data: get_number_field(data, "IonizationCurrent"),
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.CentralHeatingPump],
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="central_heating_pump_speed",
+        translation_key="central_heating_pump_speed",
+        entity_registry_enabled_default=False,
+        icon="mdi:pump",
+        data_retriever=lambda data: get_number_field(data, "Actual"),
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.CentralHeatingPump],
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="central_heating_pump_target_speed",
+        translation_key="central_heating_pump_target_speed",
+        entity_registry_enabled_default=False,
+        icon="mdi:pump",
+        data_retriever=lambda data: get_number_field(data, "TargetValue"),
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.DiverterValveTargetPosition],
+        device_class=SensorDeviceClass.ENUM,
+        key="diverter_valve_target_position",
+        translation_key="diverter_valve_target_position",
+        icon="mdi:valve",
+        data_retriever=get_diverter_valve_position,
+        options=[position for position in DiverterValvePosition],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.CentralHeatingPumpMode],
+        device_class=SensorDeviceClass.ENUM,
+        key="central_heating_pump_mode",
+        translation_key="central_heating_pump_mode",
+        entity_registry_enabled_default=False,
+        icon="mdi:pump",
+        data_retriever=get_central_heating_pump_mode,
+        options=[mode for mode in CentralHeatingPumpMode],
         required_device=Open3eDevices.Vitodens
     ),
 
