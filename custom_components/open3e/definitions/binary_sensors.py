@@ -135,6 +135,39 @@ BINARY_SENSORS: tuple[Open3eBinarySensorEntityDescription, ...] = (
         required_device=Open3eDevices.Vitodens
     ),
     Open3eBinarySensorEntityDescription(
+        poll_data_features=[Features.Temperature.MixerTwoCircuitSummerSavingTemperatureThreshold],
+        icon="mdi:weather-sunny",
+        key="mixer_two_circuit_summer_saving",
+        translation_key="mixer_two_circuit_summer_saving",
+        circuit=2,
+        entity_registry_enabled_default=False,
+        data_transform=lambda data: int(json_loads(data)["State"]) > 0,
+        required_capabilities=[Capability.Circuit2],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eBinarySensorEntityDescription(
+        poll_data_features=[Features.Temperature.MixerThreeCircuitSummerSavingTemperatureThreshold],
+        icon="mdi:weather-sunny",
+        key="mixer_three_circuit_summer_saving",
+        translation_key="mixer_three_circuit_summer_saving",
+        circuit=3,
+        entity_registry_enabled_default=False,
+        data_transform=lambda data: int(json_loads(data)["State"]) > 0,
+        required_capabilities=[Capability.Circuit3],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eBinarySensorEntityDescription(
+        poll_data_features=[Features.Temperature.MixerFourCircuitSummerSavingTemperatureThreshold],
+        icon="mdi:weather-sunny",
+        key="mixer_four_circuit_summer_saving",
+        translation_key="mixer_four_circuit_summer_saving",
+        circuit=4,
+        entity_registry_enabled_default=False,
+        data_transform=lambda data: int(json_loads(data)["State"]) > 0,
+        required_capabilities=[Capability.Circuit4],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eBinarySensorEntityDescription(
         poll_data_features=[Features.State.MixerTwoCircuitOperationState],
         device_class=BinarySensorDeviceClass.POWER,
         icon="mdi:water-sync",

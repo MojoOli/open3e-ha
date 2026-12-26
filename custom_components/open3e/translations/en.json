@@ -861,10 +861,22 @@
         "name": "{circuit} flow temperature minimum"
       },
       "flow_temperature_circuit2_maximum": {
-        "name": "Circuit 2 flow temperature maximum"
+        "name": "{circuit} flow temperature maximum"
       },
       "flow_temperature_circuit2_minimum": {
-        "name": "Circuit 2 flow temperature minimum"
+        "name": "{circuit} flow temperature minimum"
+      },
+      "flow_temperature_circuit3_maximum": {
+        "name": "{circuit} flow temperature maximum"
+      },
+      "flow_temperature_circuit3_minimum": {
+        "name": "{circuit} flow temperature minimum"
+      },
+      "flow_temperature_circuit4_maximum": {
+        "name": "{circuit} flow temperature maximum"
+      },
+      "flow_temperature_circuit4_minimum": {
+        "name": "{circuit} flow temperature minimum"
       },
       "heater_smartgrid_max": {
         "name": "Electrical heater SmartGrid maximum"
@@ -884,6 +896,33 @@
       "mixer_one_circuit_summer_saving_temperature": {
         "name": "{circuit} summer saving temperature threshold"
       },
+      "mixer_two_circuit_summer_saving_temperature": {
+        "name": "{circuit} summer saving temperature threshold"
+      },
+      "mixer_three_circuit_summer_saving_temperature": {
+        "name": "{circuit} summer saving temperature threshold"
+      },
+      "mixer_four_circuit_summer_saving_temperature": {
+        "name": "{circuit} summer saving temperature threshold"
+      },
+      "reduced_room_temperature_raise_start": {
+        "name": "Reduced room temperature raise start"
+      },
+      "reduced_room_temperature_raise_end": {
+        "name": "Reduced room temperature raise end"
+      },
+      "central_heating_maximum_output": {
+        "name": "Maximum heating output"
+      },
+      "domestic_hot_water_maximum_output": {
+        "name": "Maximum domestic hot water output"
+      },
+      "burner_minimum_pause": {
+        "name": "Burner minimum pause"
+      },
+      "burner_integral_threshold": {
+        "name": "Burner integral threshold"
+      },
       "mixer_two_circuit_current_temperature_setpoint": {
         "name": "Circuit 2 current temperature setpoint"
       },
@@ -891,13 +930,13 @@
         "name": "Circuit 1 three-way valve position"
       },
       "mixer_three_circuit_three_way_valve_position_percent": {
-        "name": "Circuit 3 three-way valve position"
+        "name": "{circuit} three-way valve position"
       },
       "mixer_four_circuit_three_way_valve_position_percent": {
-        "name": "Circuit 4 three-way valve position"
+        "name": "{circuit} three-way valve position"
       },
       "mixer_two_circuit_three_way_valve_position_percent": {
-        "name": "Circuit 2 three-way valve position"
+        "name": "{circuit} three-way valve position"
       },
       "noise_reduction_mode": {
         "name": "Noise reduction mode",
@@ -1099,6 +1138,15 @@
         "name": "Pump {circuit_lower}"
       },
       "mixer_one_circuit_summer_saving": {
+        "name": "{circuit} summer saving"
+      },
+      "mixer_two_circuit_summer_saving": {
+        "name": "{circuit} summer saving"
+      },
+      "mixer_three_circuit_summer_saving": {
+        "name": "{circuit} summer saving"
+      },
+      "mixer_four_circuit_summer_saving": {
         "name": "{circuit} summer saving"
       },
       "mixer_two_circuit_operation_state": {

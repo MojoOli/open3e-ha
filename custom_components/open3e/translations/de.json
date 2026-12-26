@@ -861,10 +861,22 @@
         "name": "{circuit} Vorlauftemperatur Minimum"
       },
       "flow_temperature_circuit2_maximum": {
-        "name": "Heizkreis 2 Vorlauftemperatur Maximum"
+        "name": "{circuit} Vorlauftemperatur Maximum"
       },
       "flow_temperature_circuit2_minimum": {
-        "name": "Heizkreis 2 Vorlauftemperatur Minimum"
+        "name": "{circuit} Vorlauftemperatur Minimum"
+      },
+      "flow_temperature_circuit3_maximum": {
+        "name": "{circuit} Vorlauftemperatur Maximum"
+      },
+      "flow_temperature_circuit3_minimum": {
+        "name": "{circuit} Vorlauftemperatur Minimum"
+      },
+      "flow_temperature_circuit4_maximum": {
+        "name": "{circuit} Vorlauftemperatur Maximum"
+      },
+      "flow_temperature_circuit4_minimum": {
+        "name": "{circuit} Vorlauftemperatur Minimum"
       },
       "heater_smartgrid_max": {
         "name": "Heizstab SmartGrid Maximum"
@@ -884,6 +896,33 @@
       "mixer_one_circuit_summer_saving_temperature": {
         "name": "{circuit} Sommersparschaltung Temperaturgrenze"
       },
+      "mixer_two_circuit_summer_saving_temperature": {
+        "name": "{circuit} Sommersparschaltung Temperaturgrenze"
+      },
+      "mixer_three_circuit_summer_saving_temperature": {
+        "name": "{circuit} Sommersparschaltung Temperaturgrenze"
+      },
+      "mixer_four_circuit_summer_saving_temperature": {
+        "name": "{circuit} Sommersparschaltung Temperaturgrenze"
+      },
+      "reduced_room_temperature_raise_start": {
+        "name": "Anhebung reduzierte Raumtemperatur Beginn"
+      },
+      "reduced_room_temperature_raise_end": {
+        "name": "Anhebung reduzierte Raumtemperatur Ende"
+      },
+      "central_heating_maximum_output": {
+        "name": "Maximale Heizleistung"
+      },
+      "domestic_hot_water_maximum_output": {
+        "name": "Maximale Warmwasserleistung"
+      },
+      "burner_minimum_pause": {
+        "name": "Brenner Mindestpausenzeit"
+      },
+      "burner_integral_threshold": {
+        "name": "Brenner Integralschwellenwert"
+      },
       "mixer_two_circuit_current_temperature_setpoint": {
         "name": "Heizkreis 2 Temperatur Sollwert aktuell"
       },
@@ -891,13 +930,13 @@
         "name": "Heizkreis 1 Mischventil Position"
       },
       "mixer_three_circuit_three_way_valve_position_percent": {
-        "name": "Heizkreis 3 Mischventil Position"
+        "name": "{circuit} Mischventil Position"
       },
       "mixer_four_circuit_three_way_valve_position_percent": {
-        "name": "Heizkreis 4 Mischventil Position"
+        "name": "{circuit} Mischventil Position"
       },
       "mixer_two_circuit_three_way_valve_position_percent": {
-        "name": "Heizkreis 2 Mischventil Position"
+        "name": "{circuit} Mischventil Position"
       },
       "noise_reduction_mode": {
         "name": "Geräuschreduzierung",
@@ -1099,6 +1138,15 @@
         "name": "Umwälzpumpe {circuit_lower}"
       },
       "mixer_one_circuit_summer_saving": {
+        "name": "{circuit} Sommersparschaltung"
+      },
+      "mixer_two_circuit_summer_saving": {
+        "name": "{circuit} Sommersparschaltung"
+      },
+      "mixer_three_circuit_summer_saving": {
+        "name": "{circuit} Sommersparschaltung"
+      },
+      "mixer_four_circuit_summer_saving": {
         "name": "{circuit} Sommersparschaltung"
       },
       "mixer_two_circuit_operation_state": {

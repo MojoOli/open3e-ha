@@ -12,6 +12,7 @@ from homeassistant.util.json import json_loads
 from .devices import Open3eDevices
 from .entity_description import Open3eEntityDescription
 from .features import Features
+from .subfeatures.burner import get_burner_integral_threshold
 from .subfeatures.circuit_operation import get_vitodens_circuit_program
 from .subfeatures.connection_status import ConnectionStatus, get_connection_status
 from .subfeatures.domestic_hot_water_operation_state import (
@@ -39,6 +40,7 @@ from .subfeatures.noise_reduction_mode import (
     NoiseReductionMode,
     get_noise_reduction_mode,
 )
+from .subfeatures.number_field import get_number, get_number_field
 from .subfeatures.program import Program
 from .subfeatures.refrigeration_circuit_mode import (
     RefrigerationCircuitOperationMode,
@@ -622,6 +624,90 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         required_capabilities=[Capability.Circuit1],
         required_device=Open3eDevices.Vitodens
     ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.Temperature.MixerTwoCircuitFlowTemperatureMinimumMaximumLimit],
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="flow_temperature_circuit2_minimum",
+        translation_key="flow_temperature_circuit2_minimum",
+        circuit=2,
+        entity_registry_enabled_default=False,
+        icon="mdi:thermometer-chevron-down",
+        data_retriever=SensorDataRetriever.MINIMUM,
+        required_capabilities=[Capability.Circuit2],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.Temperature.MixerTwoCircuitFlowTemperatureMinimumMaximumLimit],
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="flow_temperature_circuit2_maximum",
+        translation_key="flow_temperature_circuit2_maximum",
+        circuit=2,
+        entity_registry_enabled_default=False,
+        icon="mdi:thermometer-chevron-up",
+        data_retriever=SensorDataRetriever.MAXIMUM,
+        required_capabilities=[Capability.Circuit2],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.Temperature.MixerThreeCircuitFlowTemperatureMinimumMaximumLimit],
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="flow_temperature_circuit3_minimum",
+        translation_key="flow_temperature_circuit3_minimum",
+        circuit=3,
+        entity_registry_enabled_default=False,
+        icon="mdi:thermometer-chevron-down",
+        data_retriever=SensorDataRetriever.MINIMUM,
+        required_capabilities=[Capability.Circuit3],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.Temperature.MixerThreeCircuitFlowTemperatureMinimumMaximumLimit],
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="flow_temperature_circuit3_maximum",
+        translation_key="flow_temperature_circuit3_maximum",
+        circuit=3,
+        entity_registry_enabled_default=False,
+        icon="mdi:thermometer-chevron-up",
+        data_retriever=SensorDataRetriever.MAXIMUM,
+        required_capabilities=[Capability.Circuit3],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.Temperature.MixerFourCircuitFlowTemperatureMinimumMaximumLimit],
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="flow_temperature_circuit4_minimum",
+        translation_key="flow_temperature_circuit4_minimum",
+        circuit=4,
+        entity_registry_enabled_default=False,
+        icon="mdi:thermometer-chevron-down",
+        data_retriever=SensorDataRetriever.MINIMUM,
+        required_capabilities=[Capability.Circuit4],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.Temperature.MixerFourCircuitFlowTemperatureMinimumMaximumLimit],
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="flow_temperature_circuit4_maximum",
+        translation_key="flow_temperature_circuit4_maximum",
+        circuit=4,
+        entity_registry_enabled_default=False,
+        icon="mdi:thermometer-chevron-up",
+        data_retriever=SensorDataRetriever.MAXIMUM,
+        required_capabilities=[Capability.Circuit4],
+        required_device=Open3eDevices.Vitodens
+    ),
 
     # DID 1102: MixerOneCircuitPumpMinimumMaximumLimit
     Open3eSensorEntityDescription(
@@ -667,6 +753,48 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         required_device=Open3eDevices.Vitodens
     ),
     Open3eSensorEntityDescription(
+        poll_data_features=[Features.Temperature.MixerTwoCircuitSummerSavingTemperatureThreshold],
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="mixer_two_circuit_summer_saving_temperature",
+        translation_key="mixer_two_circuit_summer_saving_temperature",
+        circuit=2,
+        entity_registry_enabled_default=False,
+        icon="mdi:weather-sunny",
+        data_retriever=lambda data: float(json_loads(data)["Temperature"]),
+        required_capabilities=[Capability.Circuit2],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.Temperature.MixerThreeCircuitSummerSavingTemperatureThreshold],
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="mixer_three_circuit_summer_saving_temperature",
+        translation_key="mixer_three_circuit_summer_saving_temperature",
+        circuit=3,
+        entity_registry_enabled_default=False,
+        icon="mdi:weather-sunny",
+        data_retriever=lambda data: float(json_loads(data)["Temperature"]),
+        required_capabilities=[Capability.Circuit3],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.Temperature.MixerFourCircuitSummerSavingTemperatureThreshold],
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="mixer_four_circuit_summer_saving_temperature",
+        translation_key="mixer_four_circuit_summer_saving_temperature",
+        circuit=4,
+        entity_registry_enabled_default=False,
+        icon="mdi:weather-sunny",
+        data_retriever=lambda data: float(json_loads(data)["Temperature"]),
+        required_capabilities=[Capability.Circuit4],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
         poll_data_features=[Features.Volume.AllengraSensor],
         device_class=SensorDeviceClass.TEMPERATURE,
         key="allengra_sensor_temperatur",
@@ -675,6 +803,120 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
         data_retriever=SensorDataRetriever.TEMPERATURE,
+        required_device=Open3eDevices.Vitodens
+    ),
+
+    # DID 476 - 478: MixerTwo/Three/FourCircuitThreeWayValvePositionPercent
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.Position.MixerTwoCircuitThreeWayValvePositionPercent],
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="mixer_two_circuit_three_way_valve_position_percent",
+        translation_key="mixer_two_circuit_three_way_valve_position_percent",
+        circuit=2,
+        entity_registry_enabled_default=False,
+        icon="mdi:valve",
+        data_retriever=lambda data: get_number_field(data, "Actual"),
+        required_capabilities=[Capability.Circuit2],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.Position.MixerThreeCircuitThreeWayValvePositionPercent],
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="mixer_three_circuit_three_way_valve_position_percent",
+        translation_key="mixer_three_circuit_three_way_valve_position_percent",
+        circuit=3,
+        entity_registry_enabled_default=False,
+        icon="mdi:valve",
+        data_retriever=lambda data: get_number_field(data, "Actual"),
+        required_capabilities=[Capability.Circuit3],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.Position.MixerFourCircuitThreeWayValvePositionPercent],
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="mixer_four_circuit_three_way_valve_position_percent",
+        translation_key="mixer_four_circuit_three_way_valve_position_percent",
+        circuit=4,
+        entity_registry_enabled_default=False,
+        icon="mdi:valve",
+        data_retriever=lambda data: get_number_field(data, "Actual"),
+        required_capabilities=[Capability.Circuit4],
+        required_device=Open3eDevices.Vitodens
+    ),
+
+    # DID 1139: CentralHeatingCurveAdaptionParameter
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.Temperature.CentralHeatingCurveAdaptionParameter],
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="reduced_room_temperature_raise_start",
+        translation_key="reduced_room_temperature_raise_start",
+        entity_registry_enabled_default=False,
+        icon="mdi:thermometer-chevron-up",
+        data_retriever=lambda data: get_number_field(data, "TemperatureHigh"),
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.Temperature.CentralHeatingCurveAdaptionParameter],
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="reduced_room_temperature_raise_end",
+        translation_key="reduced_room_temperature_raise_end",
+        entity_registry_enabled_default=False,
+        icon="mdi:thermometer-chevron-up",
+        data_retriever=lambda data: get_number_field(data, "TemperatureLow"),
+        required_device=Open3eDevices.Vitodens
+    ),
+
+    ######### BURNER SETTINGS #########
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.CentralHeatingPartLoadPercent],
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="central_heating_maximum_output",
+        translation_key="central_heating_maximum_output",
+        entity_registry_enabled_default=False,
+        icon="mdi:fire",
+        data_retriever=get_number,
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.DomesticHotWaterPartLoadPercent],
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="domestic_hot_water_maximum_output",
+        translation_key="domestic_hot_water_maximum_output",
+        entity_registry_enabled_default=False,
+        icon="mdi:fire",
+        data_retriever=get_number,
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.IntervalStrategyProperties],
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        state_class=SensorStateClass.MEASUREMENT,
+        key="burner_minimum_pause",
+        translation_key="burner_minimum_pause",
+        entity_registry_enabled_default=False,
+        icon="mdi:timer-pause",
+        data_retriever=lambda data: get_number_field(data, "BurnerOffMinTime"),
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSensorEntityDescription(
+        poll_data_features=[Features.State.IntervalStrategyProperties],
+        native_unit_of_measurement="K·min",
+        state_class=SensorStateClass.MEASUREMENT,
+        key="burner_integral_threshold",
+        translation_key="burner_integral_threshold",
+        entity_registry_enabled_default=False,
+        icon="mdi:fire",
+        data_retriever=get_burner_integral_threshold,
         required_device=Open3eDevices.Vitodens
     ),
 
@@ -1805,6 +2047,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         key="mixer_two_circuit_three_way_valve_position_percent",
         translation_key="mixer_two_circuit_three_way_valve_position_percent",
+        circuit=2,
         icon="mdi:valve",
         data_retriever=SensorDataRetriever.ACTUAL,
         required_capabilities=[Capability.Circuit2],
@@ -1817,6 +2060,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         key="mixer_three_circuit_three_way_valve_position_percent",
         translation_key="mixer_three_circuit_three_way_valve_position_percent",
+        circuit=3,
         icon="mdi:valve",
         data_retriever=SensorDataRetriever.ACTUAL,
         required_capabilities=[Capability.Circuit3],
@@ -1829,6 +2073,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         key="mixer_four_circuit_three_way_valve_position_percent",
         translation_key="mixer_four_circuit_three_way_valve_position_percent",
+        circuit=4,
         icon="mdi:valve",
         data_retriever=SensorDataRetriever.ACTUAL,
         required_capabilities=[Capability.Circuit4],
@@ -1907,6 +2152,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         key="flow_temperature_circuit2_minimum",
         translation_key="flow_temperature_circuit2_minimum",
+        circuit=2,
         icon="mdi:thermometer-chevron-down",
         data_retriever=SensorDataRetriever.MINIMUM,
         required_capabilities=[Capability.Circuit2],
@@ -1919,6 +2165,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         key="flow_temperature_circuit2_maximum",
         translation_key="flow_temperature_circuit2_maximum",
+        circuit=2,
         icon="mdi:thermometer-chevron-up",
         data_retriever=SensorDataRetriever.MAXIMUM,
         required_capabilities=[Capability.Circuit2],
