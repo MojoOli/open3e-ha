@@ -32,6 +32,10 @@ class CircuitPumpTest(unittest.TestCase):
         self.assertIs(is_circuit_pump_running(
             '{"TargetPowerState": 0, "TargetValue": 0.0, "PowerState": 0, "ErrorState": 0, "ActualValue": 0.0}'), False)
 
+    def test_no_pump_fitted(self) -> None:
+        self.assertIsNone(is_circuit_pump_running(
+            '{"TargetPowerState": 0, "TargetValue": 0.0, "PowerState": 0, "ErrorState": 5, "ActualValue": 0.0}'))
+
     def test_bad_input(self) -> None:
         for payload in ("", "not json", "{}", "1", "null", '{"PowerState": null}', '"0100010064"', None):
             self.assertIsNone(is_circuit_pump_running(payload), payload)
