@@ -12,6 +12,7 @@ from .subfeatures.circuit_pump import is_circuit_pump_running
 from .subfeatures.domestic_hot_water_operation_state import is_domestic_hot_water_operation_state_active
 from .subfeatures.energy_saving import is_energy_saving_enabled, is_room_energy_saving_enabled
 from .subfeatures.frost_protection_status import is_frost_protection_active
+from .subfeatures.hot_water_tap import is_hot_water_tap_active
 from ..capability.capability import Capability
 
 
@@ -92,6 +93,17 @@ BINARY_SENSORS: tuple[Open3eBinarySensorEntityDescription, ...] = (
         translation_key="domestic_hot_water_operation_state",
         entity_registry_enabled_default=False,
         data_transform=is_domestic_hot_water_operation_state_active,
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eBinarySensorEntityDescription(
+        # Only a boiler without a storage tank has the sensor for this. Needs Open3e >= 0.11.0.
+        poll_data_features=[Features.Volume.DomesticHotWaterFlowSensor],
+        device_class=BinarySensorDeviceClass.RUNNING,
+        icon="mdi:water-pump",
+        key="domestic_hot_water_tap_active",
+        translation_key="domestic_hot_water_tap_active",
+        entity_registry_enabled_default=False,
+        data_transform=is_hot_water_tap_active,
         required_device=Open3eDevices.Vitodens
     ),
     Open3eBinarySensorEntityDescription(

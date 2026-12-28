@@ -981,6 +981,9 @@
       "mixer_one_circuit_pump_cycles_per_day": {
         "name": "{circuit} pump cycles per day in standby"
       },
+      "domestic_hot_water_flow": {
+        "name": "Hot water flow"
+      },
       "diverter_valve_target_position": {
         "name": "Diverter valve target position",
         "state": {
@@ -1191,6 +1194,9 @@
       },
       "domestic_hot_water_circulation_pump": {
         "name": "Hot water circuit pump"
+      },
+      "domestic_hot_water_tap_active": {
+        "name": "Hot water tap"
       },
       "domestic_hot_water_operation_state": {
         "name": "Hot water operation status"

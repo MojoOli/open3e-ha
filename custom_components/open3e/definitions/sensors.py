@@ -1184,6 +1184,19 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         required_device=Open3eDevices.Vitodens
     ),
 
+    Open3eSensorEntityDescription(
+        # Only a boiler without a storage tank has this sensor. Needs Open3e >= 0.11.0.
+        poll_data_features=[Features.Volume.DomesticHotWaterFlowSensor],
+        device_class=SensorDeviceClass.VOLUME_FLOW_RATE,
+        key="domestic_hot_water_flow",
+        translation_key="domestic_hot_water_flow",
+        entity_registry_enabled_default=False,
+        native_unit_of_measurement=UnitOfVolumeFlowRate.LITERS_PER_MINUTE,
+        state_class=SensorStateClass.MEASUREMENT,
+        data_retriever=get_actual_without_sensor_error,
+        required_device=Open3eDevices.Vitodens
+    ),
+
     ######### TIME/DATE-SENSORS #########
     Open3eSensorEntityDescription(
         poll_data_features=[Features.Time.Date],
