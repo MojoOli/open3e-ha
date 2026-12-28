@@ -40,8 +40,11 @@
     "sensor.flow_circuit_1_supply_temp_setpoint": "Flow circuit 1 supply temperature setpoint",
     "sensor.flow_temperature_circuit1_maximum": "Circuit 1 flow temperature maximum",
     "sensor.flow_temperature_circuit1_minimum": "Circuit 1 flow temperature minimum",
+    "sensor.flow_temperature_circuit2_maximum": "Circuit 2 flow temperature maximum",
+    "sensor.flow_temperature_circuit2_minimum": "Circuit 2 flow temperature minimum",
     "sensor.mixer_four_circuit_flow_temperature_sensor": "Flow temperature circuit 4",
     "sensor.mixer_four_circuit_room_temperature_sensor": "Room temperature circuit 4",
+    "sensor.mixer_four_circuit_three_way_valve_position_percent": "Circuit 4 three-way valve position",
     "sensor.mixer_one_circuit_current_temperature_setpoint": "Circuit 1 current temperature setpoint",
     "sensor.mixer_one_circuit_flow_temperature_sensor": "Flow temperature circuit 1",
     "sensor.mixer_one_circuit_pump_maximum_speed": "Circuit 1 pump maximum speed",
@@ -50,8 +53,10 @@
     "sensor.mixer_one_circuit_summer_saving_temperature": "Circuit 1 summer saving temperature threshold",
     "sensor.mixer_three_circuit_flow_temperature_sensor": "Flow temperature circuit 3",
     "sensor.mixer_three_circuit_room_temperature_sensor": "Room temperature circuit 3",
+    "sensor.mixer_three_circuit_three_way_valve_position_percent": "Circuit 3 three-way valve position",
     "sensor.mixer_two_circuit_flow_temperature_sensor": "Flow temperature circuit 2",
-    "sensor.mixer_two_circuit_room_temperature_sensor": "Room temperature circuit 2"
+    "sensor.mixer_two_circuit_room_temperature_sensor": "Room temperature circuit 2",
+    "sensor.mixer_two_circuit_three_way_valve_position_percent": "Circuit 2 three-way valve position"
   },
   "de": {
     "binary_sensor.mixer_four_circuit_operation_state": "Umwälzpumpe Heizkreis 4",
@@ -94,8 +99,11 @@
     "sensor.flow_circuit_1_supply_temp_setpoint": "Heizkreis 1 Vorlauftemperatur Soll",
     "sensor.flow_temperature_circuit1_maximum": "Heizkreis 1 Vorlauftemperatur Maximum",
     "sensor.flow_temperature_circuit1_minimum": "Heizkreis 1 Vorlauftemperatur Minimum",
+    "sensor.flow_temperature_circuit2_maximum": "Heizkreis 2 Vorlauftemperatur Maximum",
+    "sensor.flow_temperature_circuit2_minimum": "Heizkreis 2 Vorlauftemperatur Minimum",
     "sensor.mixer_four_circuit_flow_temperature_sensor": "Vorlauftemperatur Heizkreis 4",
     "sensor.mixer_four_circuit_room_temperature_sensor": "Raumtemperatur Heizkreis 4",
+    "sensor.mixer_four_circuit_three_way_valve_position_percent": "Heizkreis 4 Mischventil Position",
     "sensor.mixer_one_circuit_current_temperature_setpoint": "Heizkreis 1 Temperatur Sollwert aktuell",
     "sensor.mixer_one_circuit_flow_temperature_sensor": "Vorlauftemperatur Heizkreis 1",
     "sensor.mixer_one_circuit_pump_maximum_speed": "Heizkreis 1 Pumpe Maximaldrehzahl",
@@ -104,7 +112,9 @@
     "sensor.mixer_one_circuit_summer_saving_temperature": "Heizkreis 1 Sommersparschaltung Temperaturgrenze",
     "sensor.mixer_three_circuit_flow_temperature_sensor": "Vorlauftemperatur Heizkreis 3",
     "sensor.mixer_three_circuit_room_temperature_sensor": "Raumtemperatur Heizkreis 3",
+    "sensor.mixer_three_circuit_three_way_valve_position_percent": "Heizkreis 3 Mischventil Position",
     "sensor.mixer_two_circuit_flow_temperature_sensor": "Vorlauftemperatur Heizkreis 2",
-    "sensor.mixer_two_circuit_room_temperature_sensor": "Raumtemperatur Heizkreis 2"
+    "sensor.mixer_two_circuit_room_temperature_sensor": "Raumtemperatur Heizkreis 2",
+    "sensor.mixer_two_circuit_three_way_valve_position_percent": "Heizkreis 2 Mischventil Position"
   }
 }

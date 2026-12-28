@@ -105,9 +105,15 @@ class Features:
         # Soll-/Min-/Max-Temperaturen
         MixerOneCircuitFlowTemperatureMinimumMaximumLimit = Feature(id=1192, refresh_interval=300)
         MixerTwoCircuitFlowTemperatureMinimumMaximumLimit = Feature(id=1193, refresh_interval=300)
+        MixerThreeCircuitFlowTemperatureMinimumMaximumLimit = Feature(id=1194, refresh_interval=300)
+        MixerFourCircuitFlowTemperatureMinimumMaximumLimit = Feature(id=1195, refresh_interval=300)
         MixerOneCircuitCurrentTemperatureSetpoint = Feature(id=1643, refresh_interval=30)
         MixerTwoCircuitCurrentTemperatureSetpoint = Feature(id=1644, refresh_interval=30)
         MixerOneCircuitSummerSavingTemperatureThreshold = Feature(id=1395, refresh_interval=300)
+        MixerTwoCircuitSummerSavingTemperatureThreshold = Feature(id=1396, refresh_interval=300)
+        MixerThreeCircuitSummerSavingTemperatureThreshold = Feature(id=1397, refresh_interval=300)
+        MixerFourCircuitSummerSavingTemperatureThreshold = Feature(id=1398, refresh_interval=300)
+        CentralHeatingCurveAdaptionParameter = Feature(id=1139, refresh_interval=300)
 
     class Humidity:
         Outdoor = Feature(id=419, refresh_interval=5)
@@ -238,6 +244,9 @@ class Features:
         MixerTwoCircuitOperationState = Feature(id=1416, refresh_interval=10)
         MixerThreeCircuitOperationState = Feature(id=1417, refresh_interval=10)
         MixerFourCircuitOperationState = Feature(id=1418, refresh_interval=10)
+        CentralHeatingPartLoadPercent = Feature(id=596, refresh_interval=300)
+        DomesticHotWaterPartLoadPercent = Feature(id=597, refresh_interval=300)
+        IntervalStrategyProperties = Feature(id=1606, refresh_interval=300)
 
     class Volume:
         Ventilation = Feature(id=2328, refresh_interval=10)

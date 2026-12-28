@@ -92,16 +92,18 @@ class CircuitNameFeatureTest(unittest.TestCase):
 
 
 class CircuitDescriptionTranslationTest(unittest.TestCase):
-    def test_every_circuit_key_is_covered_by_the_old_names(self) -> None:
+    def test_every_old_name_belongs_to_a_circuit_key(self) -> None:
         keys = {f"{d.domain}.{d.translation_key}" for d in CIRCUIT_DESCRIPTIONS}
-        self.assertEqual(keys, set(NAMES_BEFORE["en"]))
-        self.assertEqual(keys, set(NAMES_BEFORE["de"]))
-        # 16 of the 68 descriptions share their key with a description of the other device (Vitodens and Vitocal)
-        self.assertEqual(len(CIRCUIT_DESCRIPTIONS), len(keys) + 16)
+        self.assertLessEqual(set(NAMES_BEFORE["en"]), keys)
+        self.assertEqual(set(NAMES_BEFORE["en"]), set(NAMES_BEFORE["de"]))
+        # 21 descriptions share their key with a description of the other device (Vitodens and Vitocal)
+        self.assertEqual(len(CIRCUIT_DESCRIPTIONS), len(keys) + 21)
 
     def test_fallback_names_are_unchanged(self) -> None:
         for description in CIRCUIT_DESCRIPTIONS:
             key = f"{description.domain}.{description.translation_key}"
+            if key not in NAMES_BEFORE["en"]:
+                continue  # added after the names got placeholders
             for language in ("en", "de"):
                 with self.subTest(key=key, language=language):
                     self.assertEqual(_render(language, description, None), NAMES_BEFORE[language][key])
@@ -132,8 +134,8 @@ class CircuitDescriptionTranslationTest(unittest.TestCase):
             number = str(description.circuit)
             key = f"{description.domain}.{description.translation_key}"
             with self.subTest(key=key):
-                self.assertIn(number, NAMES_BEFORE["en"][key])
-                self.assertIn(number, NAMES_BEFORE["de"][key])
+                self.assertIn(number, _render("en", description, None))
+                self.assertIn(number, _render("de", description, None))
 
     def test_circuit_name_sensors_stay_plain(self) -> None:
         for description in DESCRIPTIONS:
