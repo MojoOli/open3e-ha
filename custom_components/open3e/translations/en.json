@@ -986,7 +986,8 @@
         "state": {
           "heating": "Heating",
           "middle": "Middle",
-          "domestic_hot_water": "Domestic hot water"
+          "domestic_hot_water": "Domestic hot water",
+          "moving": "Moving"
         }
       },
       "mixer_two_circuit_current_temperature_setpoint": {

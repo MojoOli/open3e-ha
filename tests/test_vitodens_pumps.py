@@ -53,9 +53,19 @@ class DiverterValveTest(unittest.TestCase):
         self.assertEqual(get_diverter_valve_position("0"), DiverterValvePosition.Heating)
         self.assertEqual(get_diverter_valve_position("1"), DiverterValvePosition.Middle)
         self.assertEqual(get_diverter_valve_position("2"), DiverterValvePosition.DomesticHotWater)
+        self.assertEqual(get_diverter_valve_position("3"), DiverterValvePosition.Moving)
+
+    def test_enum_payload(self) -> None:
+        for payload, position in (
+                ('{"ID": 0, "Text": "CentralHeating"}', DiverterValvePosition.Heating),
+                ('{"ID": 1, "Text": "MidPosition"}', DiverterValvePosition.Middle),
+                ('{"ID": 2, "Text": "DomesticHotWater"}', DiverterValvePosition.DomesticHotWater),
+                ('{"ID": 3, "Text": "Driving"}', DiverterValvePosition.Moving),
+        ):
+            self.assertEqual(get_diverter_valve_position(payload), position, payload)
 
     def test_unknown_code_and_bad_input(self) -> None:
-        for payload in ("3", "255", "", "x", "{}", "null", None):
+        for payload in ("4", "255", '{"ID": 4, "Text": "x"}', '{"ID": null}', "", "x", "{}", "null", None):
             self.assertIsNone(get_diverter_valve_position(payload), payload)
 
 

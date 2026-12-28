@@ -986,7 +986,8 @@
         "state": {
           "heating": "Heizung",
           "middle": "Mittelstellung",
-          "domestic_hot_water": "Warmwasser"
+          "domestic_hot_water": "Warmwasser",
+          "moving": "In Bewegung"
         }
       },
       "mixer_two_circuit_current_temperature_setpoint": {
