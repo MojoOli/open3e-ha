@@ -981,6 +981,9 @@
       "mixer_one_circuit_pump_cycles_per_day": {
         "name": "{circuit} Pumpeneinschaltungen pro Tag im Abschaltbetrieb"
       },
+      "domestic_hot_water_flow": {
+        "name": "Warmwasser Durchfluss"
+      },
       "diverter_valve_target_position": {
         "name": "Umschaltventil Sollposition",
         "state": {
@@ -1191,6 +1194,9 @@
       },
       "domestic_hot_water_circulation_pump": {
         "name": "Warmwasser Umwälzpumpe"
+      },
+      "domestic_hot_water_tap_active": {
+        "name": "Warmwasser Zapfung"
       },
       "domestic_hot_water_operation_state": {
         "name": "Warmwasser Status"
