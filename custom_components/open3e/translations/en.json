@@ -599,6 +599,9 @@
       "outside_temperature_sensor": {
         "name": "Outside temperature"
       },
+      "outside_temperature_damped": {
+        "name": "Damped outside temperature"
+      },
       "mixer_one_circuit_flow_temperature_sensor": {
         "name": "Flow temperature {circuit_lower}"
       },
@@ -905,6 +908,51 @@
       "mixer_four_circuit_summer_saving_temperature": {
         "name": "{circuit} summer saving temperature threshold"
       },
+      "mixer_one_circuit_energy_saving_difference": {
+        "name": "{circuit} outside temperature energy saving difference"
+      },
+      "mixer_two_circuit_energy_saving_difference": {
+        "name": "{circuit} outside temperature energy saving difference"
+      },
+      "mixer_three_circuit_energy_saving_difference": {
+        "name": "{circuit} outside temperature energy saving difference"
+      },
+      "mixer_four_circuit_energy_saving_difference": {
+        "name": "{circuit} outside temperature energy saving difference"
+      },
+      "mixer_one_circuit_room_energy_saving_difference": {
+        "name": "{circuit} room temperature energy saving difference"
+      },
+      "mixer_two_circuit_room_energy_saving_difference": {
+        "name": "{circuit} room temperature energy saving difference"
+      },
+      "mixer_three_circuit_room_energy_saving_difference": {
+        "name": "{circuit} room temperature energy saving difference"
+      },
+      "mixer_four_circuit_room_energy_saving_difference": {
+        "name": "{circuit} room temperature energy saving difference"
+      },
+      "mixer_one_circuit_frost_protection_temperature": {
+        "name": "{circuit} frost protection temperature"
+      },
+      "mixer_two_circuit_frost_protection_temperature": {
+        "name": "{circuit} frost protection temperature"
+      },
+      "mixer_three_circuit_frost_protection_temperature": {
+        "name": "{circuit} frost protection temperature"
+      },
+      "mixer_four_circuit_frost_protection_temperature": {
+        "name": "{circuit} frost protection temperature"
+      },
+      "ionization_current": {
+        "name": "Ionization current"
+      },
+      "central_heating_pump_speed": {
+        "name": "Heating circulation pump speed"
+      },
+      "central_heating_pump_target_speed": {
+        "name": "Heating circulation pump target speed"
+      },
       "reduced_room_temperature_raise_start": {
         "name": "Reduced room temperature raise start"
       },
@@ -922,6 +970,25 @@
       },
       "burner_integral_threshold": {
         "name": "Burner integral threshold"
+      },
+      "central_heating_pump_mode": {
+        "name": "Heating circulation pump mode",
+        "state": {
+          "automatic": "Automatic",
+          "off_when_reduced": "Off in reduced operation"
+        }
+      },
+      "mixer_one_circuit_pump_cycles_per_day": {
+        "name": "{circuit} pump cycles per day in standby"
+      },
+      "diverter_valve_target_position": {
+        "name": "Diverter valve target position",
+        "state": {
+          "heating": "Heating",
+          "middle": "Middle",
+          "domestic_hot_water": "Domestic hot water",
+          "moving": "Moving"
+        }
       },
       "mixer_two_circuit_current_temperature_setpoint": {
         "name": "Circuit 2 current temperature setpoint"
@@ -1157,6 +1224,30 @@
       },
       "mixer_four_circuit_operation_state": {
         "name": "Pump {circuit_lower}"
+      },
+      "mixer_one_circuit_energy_saving": {
+        "name": "{circuit} outside temperature energy saving enabled"
+      },
+      "mixer_two_circuit_energy_saving": {
+        "name": "{circuit} outside temperature energy saving enabled"
+      },
+      "mixer_three_circuit_energy_saving": {
+        "name": "{circuit} outside temperature energy saving enabled"
+      },
+      "mixer_four_circuit_energy_saving": {
+        "name": "{circuit} outside temperature energy saving enabled"
+      },
+      "mixer_one_circuit_room_energy_saving": {
+        "name": "{circuit} room temperature energy saving enabled"
+      },
+      "mixer_two_circuit_room_energy_saving": {
+        "name": "{circuit} room temperature energy saving enabled"
+      },
+      "mixer_three_circuit_room_energy_saving": {
+        "name": "{circuit} room temperature energy saving enabled"
+      },
+      "mixer_four_circuit_room_energy_saving": {
+        "name": "{circuit} room temperature energy saving enabled"
       },
       "external_lock_active": {
         "name": "External lock active"

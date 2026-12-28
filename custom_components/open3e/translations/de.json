@@ -599,6 +599,9 @@
       "outside_temperature_sensor": {
         "name": "Außentemperatur"
       },
+      "outside_temperature_damped": {
+        "name": "Gedämpfte Außentemperatur"
+      },
       "mixer_one_circuit_flow_temperature_sensor": {
         "name": "Vorlauftemperatur {circuit_lower}"
       },
@@ -905,6 +908,51 @@
       "mixer_four_circuit_summer_saving_temperature": {
         "name": "{circuit} Sommersparschaltung Temperaturgrenze"
       },
+      "mixer_one_circuit_energy_saving_difference": {
+        "name": "{circuit} Energiesparen nach Außentemperatur Differenz"
+      },
+      "mixer_two_circuit_energy_saving_difference": {
+        "name": "{circuit} Energiesparen nach Außentemperatur Differenz"
+      },
+      "mixer_three_circuit_energy_saving_difference": {
+        "name": "{circuit} Energiesparen nach Außentemperatur Differenz"
+      },
+      "mixer_four_circuit_energy_saving_difference": {
+        "name": "{circuit} Energiesparen nach Außentemperatur Differenz"
+      },
+      "mixer_one_circuit_room_energy_saving_difference": {
+        "name": "{circuit} Energiesparen nach Raumtemperatur Differenz"
+      },
+      "mixer_two_circuit_room_energy_saving_difference": {
+        "name": "{circuit} Energiesparen nach Raumtemperatur Differenz"
+      },
+      "mixer_three_circuit_room_energy_saving_difference": {
+        "name": "{circuit} Energiesparen nach Raumtemperatur Differenz"
+      },
+      "mixer_four_circuit_room_energy_saving_difference": {
+        "name": "{circuit} Energiesparen nach Raumtemperatur Differenz"
+      },
+      "mixer_one_circuit_frost_protection_temperature": {
+        "name": "{circuit} Frostschutz Temperatur"
+      },
+      "mixer_two_circuit_frost_protection_temperature": {
+        "name": "{circuit} Frostschutz Temperatur"
+      },
+      "mixer_three_circuit_frost_protection_temperature": {
+        "name": "{circuit} Frostschutz Temperatur"
+      },
+      "mixer_four_circuit_frost_protection_temperature": {
+        "name": "{circuit} Frostschutz Temperatur"
+      },
+      "ionization_current": {
+        "name": "Ionisationsstrom"
+      },
+      "central_heating_pump_speed": {
+        "name": "Heizkreis Pumpe Drehzahl"
+      },
+      "central_heating_pump_target_speed": {
+        "name": "Heizkreis Pumpe Solldrehzahl"
+      },
       "reduced_room_temperature_raise_start": {
         "name": "Anhebung reduzierte Raumtemperatur Beginn"
       },
@@ -922,6 +970,25 @@
       },
       "burner_integral_threshold": {
         "name": "Brenner Integralschwellenwert"
+      },
+      "central_heating_pump_mode": {
+        "name": "Heizkreis Pumpe Betriebsart",
+        "state": {
+          "automatic": "Automatik",
+          "off_when_reduced": "Aus im reduzierten Betrieb"
+        }
+      },
+      "mixer_one_circuit_pump_cycles_per_day": {
+        "name": "{circuit} Pumpeneinschaltungen pro Tag im Abschaltbetrieb"
+      },
+      "diverter_valve_target_position": {
+        "name": "Umschaltventil Sollposition",
+        "state": {
+          "heating": "Heizung",
+          "middle": "Mittelstellung",
+          "domestic_hot_water": "Warmwasser",
+          "moving": "In Bewegung"
+        }
       },
       "mixer_two_circuit_current_temperature_setpoint": {
         "name": "Heizkreis 2 Temperatur Sollwert aktuell"
@@ -1157,6 +1224,30 @@
       },
       "mixer_four_circuit_operation_state": {
         "name": "Umwälzpumpe {circuit_lower}"
+      },
+      "mixer_one_circuit_energy_saving": {
+        "name": "{circuit} Energiesparen nach Außentemperatur freigegeben"
+      },
+      "mixer_two_circuit_energy_saving": {
+        "name": "{circuit} Energiesparen nach Außentemperatur freigegeben"
+      },
+      "mixer_three_circuit_energy_saving": {
+        "name": "{circuit} Energiesparen nach Außentemperatur freigegeben"
+      },
+      "mixer_four_circuit_energy_saving": {
+        "name": "{circuit} Energiesparen nach Außentemperatur freigegeben"
+      },
+      "mixer_one_circuit_room_energy_saving": {
+        "name": "{circuit} Energiesparen nach Raumtemperatur freigegeben"
+      },
+      "mixer_two_circuit_room_energy_saving": {
+        "name": "{circuit} Energiesparen nach Raumtemperatur freigegeben"
+      },
+      "mixer_three_circuit_room_energy_saving": {
+        "name": "{circuit} Energiesparen nach Raumtemperatur freigegeben"
+      },
+      "mixer_four_circuit_room_energy_saving": {
+        "name": "{circuit} Energiesparen nach Raumtemperatur freigegeben"
       },
       "external_lock_active": {
         "name": "Externe Sperrung"

@@ -114,6 +114,7 @@ class Features:
         MixerThreeCircuitSummerSavingTemperatureThreshold = Feature(id=1397, refresh_interval=300)
         MixerFourCircuitSummerSavingTemperatureThreshold = Feature(id=1398, refresh_interval=300)
         CentralHeatingCurveAdaptionParameter = Feature(id=1139, refresh_interval=300)
+        CalculatedOutsideTemperature = Feature(id=2457, refresh_interval=60)
 
     class Humidity:
         Outdoor = Feature(id=419, refresh_interval=5)
@@ -252,9 +253,16 @@ class Features:
         MixerTwoCircuitOperationState = Feature(id=1416, refresh_interval=10)
         MixerThreeCircuitOperationState = Feature(id=1417, refresh_interval=10)
         MixerFourCircuitOperationState = Feature(id=1418, refresh_interval=10)
+        DiverterValveTargetPosition = Feature(id=386, refresh_interval=10)
+        CentralHeatingPumpMode = Feature(id=1240, refresh_interval=300)
+        MixerOneCircuitPumpOscillationTime = Feature(id=1667, refresh_interval=300)
         CentralHeatingPartLoadPercent = Feature(id=596, refresh_interval=300)
         DomesticHotWaterPartLoadPercent = Feature(id=597, refresh_interval=300)
         IntervalStrategyProperties = Feature(id=1606, refresh_interval=300)
+        MixerOneCircuitRoomEcoFunctionSettings = Feature(id=2426, refresh_interval=300)
+        MixerTwoCircuitRoomEcoFunctionSettings = Feature(id=2427, refresh_interval=300)
+        MixerThreeCircuitRoomEcoFunctionSettings = Feature(id=2428, refresh_interval=300)
+        MixerFourCircuitRoomEcoFunctionSettings = Feature(id=2429, refresh_interval=300)
 
     class Volume:
         Ventilation = Feature(id=2328, refresh_interval=10)
@@ -405,3 +413,5 @@ class Features:
         NoiseReductionMode = Feature(id=2634, refresh_interval=300)
         MixerOneCircuitFrostProtectionConfiguration = Feature(id=2855, refresh_interval=300)
         MixerTwoCircuitFrostProtectionConfiguration = Feature(id=2856, refresh_interval=300)
+        MixerThreeCircuitFrostProtectionConfiguration = Feature(id=2857, refresh_interval=300)
+        MixerFourCircuitFrostProtectionConfiguration = Feature(id=2858, refresh_interval=300)
