@@ -1681,6 +1681,9 @@
       "hot_water_circulation_pump": {
         "name": "Warmwasser Zirkulationspumpe"
       },
+      "noise_reduction_time_program": {
+        "name": "Zeitprogramm Geräuschreduzierung"
+      },
       "legionella_protection_switch": {
         "name": "Hygienefunktion"
       },

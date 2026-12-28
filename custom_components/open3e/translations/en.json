@@ -1681,6 +1681,9 @@
       "hot_water_circulation_pump": {
         "name": "Hot water circulation pump"
       },
+      "noise_reduction_time_program": {
+        "name": "Noise reduction time program"
+      },
       "legionella_protection_switch": {
         "name": "Hygiene program"
       },

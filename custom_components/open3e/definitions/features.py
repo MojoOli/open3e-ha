@@ -410,6 +410,7 @@ class Features:
         EnableElectricalHeaterSmartGridMax = Feature(id=2545, refresh_interval=300)
         SmartGridFeatureSelection = Feature(id=2560, refresh_interval=300)
         CompressorMinMaxSpeedHeating = Feature(id=2630, refresh_interval=300)
+        NoiseReductionSettings = Feature(id=2540, refresh_interval=60)
         NoiseReductionMode = Feature(id=2634, refresh_interval=300)
         MixerOneCircuitFrostProtectionConfiguration = Feature(id=2855, refresh_interval=300)
         MixerTwoCircuitFrostProtectionConfiguration = Feature(id=2856, refresh_interval=300)

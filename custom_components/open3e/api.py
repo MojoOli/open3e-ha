@@ -654,6 +654,27 @@ class Open3eMqttClient:
 
     # Upstream open3e marks DIDs 873, 875 and 876 as read-only (acc="ro"), but that is documentation only and
     # not enforced; the ViCare app changes them, so the three writes below do the same.
+    async def async_set_noise_reduction_time_program(
+            self,
+            hass: HomeAssistant,
+            feature_id: int,
+            is_on: bool,
+            device_id: int
+    ):
+        try:
+            _LOGGER.debug(f"Setting noise reduction time program to {is_on} of feature ID {feature_id}")
+            await self.__async_publish_command(
+                hass=hass,
+                payload=self.__write_json_payload(
+                    feature_id=feature_id,
+                    sub_feature="Enabled",
+                    data=1 if is_on else 0,
+                    device_id=device_id
+                )
+            )
+        except Exception as exception:
+            raise Open3eError(exception)
+
     async def async_set_legionella_protection(
             self,
             hass: HomeAssistant,
