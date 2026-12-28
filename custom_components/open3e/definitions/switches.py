@@ -10,6 +10,7 @@ from .entity_description import Open3eEntityDescription
 from .features import Features
 from .open3e_data import Open3eDataDevice
 from .subfeatures.legionella_protection import is_legionella_protection_active
+from .subfeatures.noise_reduction_mode import is_noise_reduction_time_program_enabled
 from .subfeatures.vitodens_quick_mode import VitodensQuickMode
 from ..capability.capability import Capability
 from .. import Open3eDataUpdateCoordinator
@@ -65,6 +66,25 @@ SWITCHES: tuple[Open3eSwitchEntityDescription, ...] = (
         ),
         turn_off=lambda device, coordinator: coordinator.async_set_hot_water_circulation_pump(
             feature_id=Features.State.HotWaterCirculationPump.id,
+            is_on=False,
+            device=device
+        ),
+        required_device=Open3eDevices.Vitocal
+    ),
+    Open3eSwitchEntityDescription(
+        poll_data_features=[Features.Misc.NoiseReductionSettings],
+        device_class=SwitchDeviceClass.SWITCH,
+        icon="mdi:volume-off",
+        key="noise_reduction_time_program",
+        translation_key="noise_reduction_time_program",
+        is_on_state=is_noise_reduction_time_program_enabled,
+        turn_on=lambda device, coordinator: coordinator.async_set_noise_reduction_time_program(
+            feature_id=Features.Misc.NoiseReductionSettings.id,
+            is_on=True,
+            device=device
+        ),
+        turn_off=lambda device, coordinator: coordinator.async_set_noise_reduction_time_program(
+            feature_id=Features.Misc.NoiseReductionSettings.id,
             is_on=False,
             device=device
         ),

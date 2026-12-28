@@ -538,6 +538,21 @@ class Open3eDataUpdateCoordinator(DataUpdateCoordinator):
 
         self.async_refresh_feature(device, [feature_id])
 
+    async def async_set_noise_reduction_time_program(
+            self,
+            feature_id: int,
+            is_on: bool,
+            device: Open3eDataDevice
+    ):
+        await self.__client.async_set_noise_reduction_time_program(
+            hass=self.hass,
+            feature_id=feature_id,
+            is_on=is_on,
+            device_id=device.id
+        )
+
+        self.async_refresh_feature(device, [feature_id])
+
     async def async_set_legionella_protection(
             self,
             feature_id: int,

@@ -36,6 +36,7 @@ from .definitions.subfeatures.dhw_hysteresis import DhwHysteresis
 from .definitions.subfeatures.heating_curve import HeatingCurve
 from .definitions.subfeatures.hvac_mode import HvacMode
 from .definitions.subfeatures.mixer_circuit_property import MixerCircuitProperty
+from .definitions.subfeatures.noise_reduction_mode import noise_reduction_time_program_to_api
 from .definitions.subfeatures.ventilation_mode import VentilationMode
 from .definitions.subfeatures.vitoair_quick_mode import VitoairQuickMode
 from .definitions.subfeatures.vitodens_quick_mode import VitodensQuickMode
@@ -646,6 +647,26 @@ class Open3eMqttClient:
                     feature_id=feature_id,
                     sub_feature="State",
                     data=1 if is_on else 0,
+                    device_id=device_id
+                )
+            )
+        except Exception as exception:
+            raise Open3eError(exception)
+
+    async def async_set_noise_reduction_time_program(
+            self,
+            hass: HomeAssistant,
+            feature_id: int,
+            is_on: bool,
+            device_id: int
+    ):
+        try:
+            _LOGGER.debug(f"Setting noise reduction time program to {is_on} of feature ID {feature_id}")
+            await self.__async_publish_command(
+                hass=hass,
+                payload=self.__write_json_payload(
+                    feature_id=feature_id,
+                    data=noise_reduction_time_program_to_api(is_on),
                     device_id=device_id
                 )
             )
