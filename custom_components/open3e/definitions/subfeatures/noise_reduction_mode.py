@@ -46,7 +46,7 @@ def is_noise_reduction_time_program_enabled(data: Any) -> bool | None:
 
 
 def noise_reduction_time_program_to_api(is_on: bool) -> dict[str, int | str]:
-    """The payload that turns the time program on or off, the same values the ViCare app writes.
+    """The payload that turns the time program on or off, the values confirmed on a Vitocal 250-A in #220.
 
     All fields have to be written: a Vitocal 250-A ignored a write of `Enabled` alone, without an error (open3e
     discussion #216). `Release` is always 1 here, which doesn't unlock anything: the switch is unavailable, and Home
