@@ -1592,6 +1592,21 @@
       },
       "legionella_protection_switch": {
         "name": "Hygiene program"
+      },
+      "one_off_domestic_hot_water_heating": {
+        "name": "One-off hot water heating"
+      },
+      "mixer_one_circuit_extended_heating": {
+        "name": "{circuit} extended heating"
+      },
+      "mixer_two_circuit_extended_heating": {
+        "name": "{circuit} extended heating"
+      },
+      "mixer_three_circuit_extended_heating": {
+        "name": "{circuit} extended heating"
+      },
+      "mixer_four_circuit_extended_heating": {
+        "name": "{circuit} extended heating"
       }
     },
     "fan": {

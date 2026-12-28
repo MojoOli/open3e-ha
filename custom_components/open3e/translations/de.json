@@ -1592,6 +1592,21 @@
       },
       "legionella_protection_switch": {
         "name": "Hygienefunktion"
+      },
+      "one_off_domestic_hot_water_heating": {
+        "name": "Einmalige Warmwasserbereitung"
+      },
+      "mixer_one_circuit_extended_heating": {
+        "name": "{circuit} verlängertes Heizen"
+      },
+      "mixer_two_circuit_extended_heating": {
+        "name": "{circuit} verlängertes Heizen"
+      },
+      "mixer_three_circuit_extended_heating": {
+        "name": "{circuit} verlängertes Heizen"
+      },
+      "mixer_four_circuit_extended_heating": {
+        "name": "{circuit} verlängertes Heizen"
       }
     },
     "fan": {

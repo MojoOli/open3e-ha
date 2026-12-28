@@ -10,6 +10,8 @@ from .entity_description import Open3eEntityDescription
 from .features import Features
 from .open3e_data import Open3eDataDevice
 from .subfeatures.legionella_protection import is_legionella_protection_active
+from .subfeatures.vitodens_quick_mode import VitodensQuickMode
+from ..capability.capability import Capability
 from .. import Open3eDataUpdateCoordinator
 
 
@@ -92,6 +94,129 @@ SWITCHES: tuple[Open3eSwitchEntityDescription, ...] = (
             is_on=False,
             device=device
         ),
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSwitchEntityDescription(
+        poll_data_features=[Features.State.CurrentQuickMode],
+        device_class=SwitchDeviceClass.SWITCH,
+        icon="mdi:shower-head",
+        key="one_off_domestic_hot_water_heating",
+        translation_key="one_off_domestic_hot_water_heating",
+        is_on_state=VitodensQuickMode.DomesticHotWater.is_active,
+        turn_on=lambda device, coordinator: coordinator.async_set_vitodens_quick_mode(
+            refresh_feature_id=Features.State.CurrentQuickMode.id,
+            set_feature_id=Features.State.TargetQuickMode.id,
+            mode=VitodensQuickMode.DomesticHotWater,
+            is_on=True,
+            device=device
+        ),
+        turn_off=lambda device, coordinator: coordinator.async_set_vitodens_quick_mode(
+            refresh_feature_id=Features.State.CurrentQuickMode.id,
+            set_feature_id=Features.State.TargetQuickMode.id,
+            mode=VitodensQuickMode.DomesticHotWater,
+            is_on=False,
+            device=device
+        ),
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSwitchEntityDescription(
+        poll_data_features=[Features.State.MixerOneCircuitCurrentQuickMode],
+        device_class=SwitchDeviceClass.SWITCH,
+        icon="mdi:heart",
+        key="mixer_one_circuit_extended_heating",
+        translation_key="mixer_one_circuit_extended_heating",
+        circuit=1,
+        is_on_state=VitodensQuickMode.ExtendedHeating.is_active,
+        turn_on=lambda device, coordinator: coordinator.async_set_vitodens_quick_mode(
+            refresh_feature_id=Features.State.MixerOneCircuitCurrentQuickMode.id,
+            set_feature_id=Features.State.MixerOneCircuitTargetQuickMode.id,
+            mode=VitodensQuickMode.ExtendedHeating,
+            is_on=True,
+            device=device
+        ),
+        turn_off=lambda device, coordinator: coordinator.async_set_vitodens_quick_mode(
+            refresh_feature_id=Features.State.MixerOneCircuitCurrentQuickMode.id,
+            set_feature_id=Features.State.MixerOneCircuitTargetQuickMode.id,
+            mode=VitodensQuickMode.ExtendedHeating,
+            is_on=False,
+            device=device
+        ),
+        required_capabilities=[Capability.Circuit1],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSwitchEntityDescription(
+        poll_data_features=[Features.State.MixerTwoCircuitCurrentQuickMode],
+        device_class=SwitchDeviceClass.SWITCH,
+        icon="mdi:heart",
+        key="mixer_two_circuit_extended_heating",
+        translation_key="mixer_two_circuit_extended_heating",
+        circuit=2,
+        is_on_state=VitodensQuickMode.ExtendedHeating.is_active,
+        turn_on=lambda device, coordinator: coordinator.async_set_vitodens_quick_mode(
+            refresh_feature_id=Features.State.MixerTwoCircuitCurrentQuickMode.id,
+            set_feature_id=Features.State.MixerTwoCircuitTargetQuickMode.id,
+            mode=VitodensQuickMode.ExtendedHeating,
+            is_on=True,
+            device=device
+        ),
+        turn_off=lambda device, coordinator: coordinator.async_set_vitodens_quick_mode(
+            refresh_feature_id=Features.State.MixerTwoCircuitCurrentQuickMode.id,
+            set_feature_id=Features.State.MixerTwoCircuitTargetQuickMode.id,
+            mode=VitodensQuickMode.ExtendedHeating,
+            is_on=False,
+            device=device
+        ),
+        required_capabilities=[Capability.Circuit2],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSwitchEntityDescription(
+        poll_data_features=[Features.State.MixerThreeCircuitCurrentQuickMode],
+        device_class=SwitchDeviceClass.SWITCH,
+        icon="mdi:heart",
+        key="mixer_three_circuit_extended_heating",
+        translation_key="mixer_three_circuit_extended_heating",
+        circuit=3,
+        is_on_state=VitodensQuickMode.ExtendedHeating.is_active,
+        turn_on=lambda device, coordinator: coordinator.async_set_vitodens_quick_mode(
+            refresh_feature_id=Features.State.MixerThreeCircuitCurrentQuickMode.id,
+            set_feature_id=Features.State.MixerThreeCircuitTargetQuickMode.id,
+            mode=VitodensQuickMode.ExtendedHeating,
+            is_on=True,
+            device=device
+        ),
+        turn_off=lambda device, coordinator: coordinator.async_set_vitodens_quick_mode(
+            refresh_feature_id=Features.State.MixerThreeCircuitCurrentQuickMode.id,
+            set_feature_id=Features.State.MixerThreeCircuitTargetQuickMode.id,
+            mode=VitodensQuickMode.ExtendedHeating,
+            is_on=False,
+            device=device
+        ),
+        required_capabilities=[Capability.Circuit3],
+        required_device=Open3eDevices.Vitodens
+    ),
+    Open3eSwitchEntityDescription(
+        poll_data_features=[Features.State.MixerFourCircuitCurrentQuickMode],
+        device_class=SwitchDeviceClass.SWITCH,
+        icon="mdi:heart",
+        key="mixer_four_circuit_extended_heating",
+        translation_key="mixer_four_circuit_extended_heating",
+        circuit=4,
+        is_on_state=VitodensQuickMode.ExtendedHeating.is_active,
+        turn_on=lambda device, coordinator: coordinator.async_set_vitodens_quick_mode(
+            refresh_feature_id=Features.State.MixerFourCircuitCurrentQuickMode.id,
+            set_feature_id=Features.State.MixerFourCircuitTargetQuickMode.id,
+            mode=VitodensQuickMode.ExtendedHeating,
+            is_on=True,
+            device=device
+        ),
+        turn_off=lambda device, coordinator: coordinator.async_set_vitodens_quick_mode(
+            refresh_feature_id=Features.State.MixerFourCircuitCurrentQuickMode.id,
+            set_feature_id=Features.State.MixerFourCircuitTargetQuickMode.id,
+            mode=VitodensQuickMode.ExtendedHeating,
+            is_on=False,
+            device=device
+        ),
+        required_capabilities=[Capability.Circuit4],
         required_device=Open3eDevices.Vitodens
     ),
 )
