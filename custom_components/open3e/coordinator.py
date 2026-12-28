@@ -12,6 +12,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceRegistry
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from custom_components.open3e.definitions.subfeatures.buffer import Buffer
@@ -25,6 +26,7 @@ from .api import Open3eMqttClient
 from .const import DOMAIN, VITOAIR_QUICK_MODE_RUNTIME_DEFAULT
 from .definitions.open3e_data import Open3eDataSystemInformation, Open3eDataDevice
 from .definitions.subfeatures.buffer_mode import BufferMode
+from .definitions.subfeatures.circuit_name import COMMON_TRANSLATIONS_PREFIX
 from .definitions.subfeatures.dhw_hysteresis import DhwHysteresis
 from .definitions.subfeatures.heating_curve import HeatingCurve
 from .definitions.subfeatures.mixer_circuit_property import MixerCircuitProperty
@@ -74,6 +76,8 @@ class Open3eDataUpdateCoordinator(DataUpdateCoordinator):
     __server_available: bool | None
 
     system_information: Open3eDataSystemInformation
+    circuit_name_texts: dict[str, str]
+    """The `common` translations for the circuit name placeholders, in Home Assistant's language."""
     __device_registry: DeviceRegistry
     __shutting_down: bool
 
@@ -111,6 +115,12 @@ class Open3eDataUpdateCoordinator(DataUpdateCoordinator):
         )
 
         self.system_information = await self.__client.async_get_system_information(self.hass)
+        translations = await async_get_translations(self.hass, self.hass.config.language, "common", {DOMAIN})
+        self.circuit_name_texts = {
+            key.removeprefix(COMMON_TRANSLATIONS_PREFIX): text
+            for key, text in translations.items()
+            if key.startswith(COMMON_TRANSLATIONS_PREFIX)
+        }
         for device in self.system_information.devices:
 
             # Check if multiple devices have the same name

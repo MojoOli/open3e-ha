@@ -33,7 +33,8 @@ def _schedule(
         prefix: str,
         kind: ScheduleKind,
         capability: Capability | None = None,
-        enabled_by_default: bool = True
+        enabled_by_default: bool = True,
+        circuit: int | None = None
 ) -> Open3eScheduleSensorEntityDescription:
     day_features = _weekdays(prefix)
     return Open3eScheduleSensorEntityDescription(
@@ -47,6 +48,7 @@ def _schedule(
         entity_registry_enabled_default=enabled_by_default,
         required_device=Open3eDevices.Vitodens,
         required_capabilities=[capability] if capability is not None else None,
+        circuit=circuit,
     )
 
 
@@ -58,8 +60,8 @@ SCHEDULE_SENSORS: tuple[Open3eScheduleSensorEntityDescription, ...] = (
         ScheduleKind.DomesticHotWater,
         enabled_by_default=False
     ),
-    _schedule("circuit_1_schedule", "Circuit1", ScheduleKind.Circuit, Capability.Circuit1),
-    _schedule("circuit_2_schedule", "Circuit2", ScheduleKind.Circuit, Capability.Circuit2),
-    _schedule("circuit_3_schedule", "Circuit3", ScheduleKind.Circuit, Capability.Circuit3),
-    _schedule("circuit_4_schedule", "Circuit4", ScheduleKind.Circuit, Capability.Circuit4),
+    _schedule("circuit_1_schedule", "Circuit1", ScheduleKind.Circuit, Capability.Circuit1, circuit=1),
+    _schedule("circuit_2_schedule", "Circuit2", ScheduleKind.Circuit, Capability.Circuit2, circuit=2),
+    _schedule("circuit_3_schedule", "Circuit3", ScheduleKind.Circuit, Capability.Circuit3, circuit=3),
+    _schedule("circuit_4_schedule", "Circuit4", ScheduleKind.Circuit, Capability.Circuit4, circuit=4),
 )
