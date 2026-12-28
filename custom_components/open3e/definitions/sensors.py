@@ -12,7 +12,6 @@ from homeassistant.util.json import json_loads
 from .devices import Open3eDevices
 from .entity_description import Open3eEntityDescription
 from .features import Features
-from .subfeatures.burner import get_burner_integral_threshold
 from .subfeatures.circuit_operation import get_vitodens_circuit_program
 from .subfeatures.connection_status import ConnectionStatus, get_connection_status
 from .subfeatures.domestic_hot_water_operation_state import (
@@ -909,6 +908,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         required_device=Open3eDevices.Vitodens
     ),
     Open3eSensorEntityDescription(
+        # Needs Open3e >= 0.11.0. Older versions publish tenths (500 for 50 K·min), which the payload doesn't reveal.
         poll_data_features=[Features.State.IntervalStrategyProperties],
         native_unit_of_measurement="K·min",
         state_class=SensorStateClass.MEASUREMENT,
@@ -916,7 +916,7 @@ SENSORS: tuple[Open3eSensorEntityDescription, ...] = (
         translation_key="burner_integral_threshold",
         entity_registry_enabled_default=False,
         icon="mdi:fire",
-        data_retriever=get_burner_integral_threshold,
+        data_retriever=lambda data: get_number_field(data, "IntegralValue"),
         required_device=Open3eDevices.Vitodens
     ),
 

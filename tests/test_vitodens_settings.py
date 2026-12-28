@@ -11,7 +11,7 @@ from custom_components.open3e.definitions.sensors import SENSORS
 SENSORS_BY_KEY = {s.key: s for s in SENSORS if s.required_device == Open3eDevices.Vitodens}
 BINARY_SENSORS_BY_KEY = {s.key: s for s in BINARY_SENSORS if s.required_device == Open3eDevices.Vitodens}
 
-BURNER = '{"State": 1, "unknown": "04", "BurnerOffMinTime": 20.0, "BurnerOffMaxTime": 30.0, "IntegralValue": 500.0}'
+BURNER = '{"State": 1, "unknown": "04", "BurnerOffMinTime": 20.0, "BurnerOffMaxTime": 30.0, "IntegralValue": 50.0}'
 RAISE = '{"TemperatureHigh": -5.0, "TemperatureLow": -14.0, "Unknown": "000001"}'
 LIMITS = '{"Minimum": 20.0, "Maximum": 50.0, "Unknown": "000000000000"}'
 
