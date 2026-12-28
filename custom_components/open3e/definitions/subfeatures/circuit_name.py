@@ -25,14 +25,15 @@ CIRCUIT_NAME_FEATURES: dict[int, Feature] = {
 }
 """The feature that holds the name of each heating circuit."""
 
-_HEX_PAYLOAD = re.compile(r"(?:[0-9a-fA-F]{2}){4,}")
+_HEX_PAYLOAD = re.compile(r"(?:[0-9a-fA-F]{2}){4,}|(?:[0-9a-fA-F]{2})+00")
 
 
 def parse_circuit_name(payload: Any) -> str | None:
     """Return the circuit name from a DID 627-630 payload, or None when it is not a plausible plain-text name.
 
     Not plausible are: no JSON string, empty or blank text, control characters (e.g. NUL padding) and a string of
-    nothing but hex digit pairs (at least four bytes), which is what older Open3e versions publish.
+    nothing but hex digit pairs (at least four bytes, or fewer with a NUL at the end), which is what older Open3e
+    versions publish.
     """
     try:
         name = json_loads(payload)

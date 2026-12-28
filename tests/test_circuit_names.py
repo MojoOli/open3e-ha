@@ -68,9 +68,12 @@ class ParseCircuitNameTest(unittest.TestCase):
         self.assertIsNone(parse_circuit_name('"4865697a6b7265697320312057656963686500"'))
         self.assertIsNone(parse_circuit_name('"4865697A6B72656973"'))
         self.assertIsNone(parse_circuit_name('"00000000"'))
+        self.assertIsNone(parse_circuit_name('"454700"'))  # "EG"
+        self.assertIsNone(parse_circuit_name('"4500"'))  # "E"
 
     def test_short_or_odd_hex_looking_text_is_a_name(self) -> None:
         self.assertEqual(parse_circuit_name('"Bad"'), "Bad")
+        self.assertEqual(parse_circuit_name('"EG"'), "EG")
         self.assertEqual(parse_circuit_name('"abc"'), "abc")
         self.assertEqual(parse_circuit_name('"123456789"'), "123456789")
 
