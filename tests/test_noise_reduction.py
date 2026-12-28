@@ -54,14 +54,20 @@ class NoiseReductionSwitchTest(unittest.IsolatedAsyncioTestCase):
                 coordinator.async_set_noise_reduction_time_program.assert_awaited_once_with(
                     feature_id=2540, is_on=is_on, device=device)
 
-    async def test_only_the_enabled_field_is_written(self) -> None:
-        for is_on, value in ((True, "1"), (False, "0")):
+    async def test_all_fields_are_written(self) -> None:
+        # The device ignores a write of `Enabled` alone. On is 010100000001, off is 010000000000 in raw bytes.
+        for is_on, value in (
+                (True, {"Release": 1, "Enabled": 1, "Unknown_2_4": "000000", "Level": 1}),
+                (False, {"Release": 1, "Enabled": 0, "Unknown_2_4": "000000", "Level": 0}),
+        ):
             with self.subTest(is_on=is_on):
                 client = Open3eMqttClient(mqtt_topic="open3e", mqtt_cmd="open3e/cmnd")
                 with patch("custom_components.open3e.api.mqtt.async_publish", new=AsyncMock()) as publish:
                     await client.async_set_noise_reduction_time_program(None, 2540, is_on, 0x680)
-                self.assertEqual(json.loads(publish.await_args.kwargs["payload"]),
-                                 {"mode": "write", "addr": 0x680, "data": [["2540.Enabled", value]]})
+                payload = json.loads(publish.await_args.kwargs["payload"])
+                self.assertEqual((payload["mode"], payload["addr"]), ("write", 0x680))
+                self.assertEqual(payload["data"][0][0], 2540)
+                self.assertEqual(json.loads(payload["data"][0][1]), value)
 
 
 if __name__ == "__main__":

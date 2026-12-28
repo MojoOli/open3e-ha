@@ -43,3 +43,13 @@ def is_noise_reduction_time_program_enabled(data: Any) -> bool | None:
         return int(value["Enabled"]) == 1
     except (TypeError, ValueError, KeyError):
         return None
+
+
+def noise_reduction_time_program_to_api(is_on: bool) -> dict[str, int | str]:
+    """The payload that turns the time program on or off, the same values the ViCare app writes.
+
+    All fields have to be written: a Vitocal 250-A ignored a write of `Enabled` alone, without an error (open3e
+    discussion #216). `Release` is always 1 here, which doesn't unlock anything: the switch is unavailable, and Home
+    Assistant doesn't call it, unless `Release` is 1 already.
+    """
+    return {"Release": NOISE_REDUCTION_RELEASED, "Enabled": int(is_on), "Unknown_2_4": "000000", "Level": int(is_on)}

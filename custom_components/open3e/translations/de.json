@@ -1682,7 +1682,7 @@
         "name": "Warmwasser Zirkulationspumpe"
       },
       "noise_reduction_time_program": {
-        "name": "Zeitprogramm Geräuschreduzierung"
+        "name": "Geräuschreduzierung Zeitprogramm"
       },
       "legionella_protection_switch": {
         "name": "Hygienefunktion"
