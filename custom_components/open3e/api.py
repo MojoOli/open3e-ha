@@ -988,11 +988,14 @@ class Open3eMqttClient:
                 hass.loop.call_soon_threadsafe(event.set)
 
         try:
+            # Register every topic before the first subscription: a retained message or the reply of the first
+            # device would otherwise leave nothing pending and end the wait before the others are requested.
+            requests: list[tuple[Open3eDataDevice, list[Open3eDataDeviceFeature]]] = []
             for device in system_information.devices:
                 if device.name != Open3eDevices.Vitodens.display_name:
                     continue
 
-                feature_ids: list[int] = []
+                features: list[Open3eDataDeviceFeature] = []
                 for circuit, feature_enum in CIRCUIT_NAME_FEATURES.items():
                     if Capability[f"Circuit{circuit}"] not in device.capabilities:
                         continue
@@ -1002,15 +1005,20 @@ class Open3eMqttClient:
                         continue
 
                     pending[feature.topic] = (device, circuit)
-                    feature_ids.append(feature.id)
+                    features.append(feature)
+
+                if features:
+                    requests.append((device, features))
+
+            for device, features in requests:
+                for feature in features:
                     subscriptions.append(
                         await mqtt.async_subscribe(hass=hass, topic=feature.topic, msg_callback=message_callback)
                     )
 
-                if feature_ids:
-                    # Give subscriptions time to be ready
-                    await asyncio.sleep(1)
-                    await self.async_request_data(hass=hass, device_features={device.id: feature_ids})
+                # Give subscriptions time to be ready
+                await asyncio.sleep(1)
+                await self.async_request_data(hass=hass, device_features={device.id: [f.id for f in features]})
 
             if pending:
                 await asyncio.wait_for(event.wait(), timeout=10)
